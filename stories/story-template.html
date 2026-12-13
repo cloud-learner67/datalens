@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  Reusable DataLens story-page source template.
+  To create a story, copy this file to a descriptive filename, replace the page title,
+  breadcrumb, iframe title and data-story-key, then add its local or stable external HTML
+  URL to the visualizations object in ../site-config.json.
+  See ../README.md before using this template. The template contains no story data.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reusable DataLens interactive story page template. No visualization is configured.">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Your story title — DataLens</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/site.js" defer></script>
+</head>
+<body data-site-config="../site-config.json">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../index.html" aria-label="DataLens home">
+        <img src="../assets/mark.svg" width="34" height="34" alt="">
+        <span>DataLens<span class="brand-period">.</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#singapore">Singapore</a>
+        <a href="../index.html#global">Global</a>
+        <a href="../index.html#under-the-hood">Under the Hood</a>
+        <a href="../index.html#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="story-page page-width">
+    <div class="story-toolbar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Story category</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Your story title</span>
+      </nav>
+      <a class="story-open-link" data-visualization-open href="#main" target="_blank" rel="noopener noreferrer" hidden>Open interactive story <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="visually-hidden" data-embed-status role="status" aria-live="polite">Configure this story's key and HTML URL in site-config.json.</p>
+    <div class="embed-frame" data-template-frame role="region" aria-label="Original interactive visualization">
+      <div class="template-placeholder">This page is a source template. Add a visualization key and its local or external HTML URL before using it as a story page.</div>
+      <iframe data-story-key="your-story-key" data-story-embed title="Your story title — original interactive visualization" loading="eager" referrerpolicy="strict-origin-when-cross-origin" scrolling="auto" hidden></iframe>
+    </div>
+    <p class="embed-fallback" data-embed-fallback hidden>If the embedded view is unavailable or cut off, <a data-visualization-open-inline href="#main" target="_blank" rel="noopener noreferrer">open the interactive visualization in a new tab</a>. Keep its source attribution and methodology in the original document.</p>
+  </main>
+</body>
+</html>

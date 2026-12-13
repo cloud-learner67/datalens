@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DataLens explores public data through clear, interactive stories. The COE Roller Coaster is the first live Singapore insight.">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>DataLens — See the world differently through data</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script>
+</head>
+<body data-site-config="site-config.json">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="DataLens home">
+        <img src="assets/mark.svg" width="34" height="34" alt="">
+        <span>DataLens<span class="brand-period">.</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="#singapore">Singapore</a>
+        <a href="#global">Global</a>
+        <a href="#under-the-hood">Under the Hood</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Public data · Open stories</p>
+      <div class="hero-copy">
+        <h1 id="hero-title">See the world<br><em>differently through data.</em></h1>
+        <div class="hero-aside">
+          <p>Thoughtful, interactive stories built from public data. Start with Singapore’s most closely watched car-ownership auction.</p>
+          <a class="text-link" href="#featured-story">See the featured story <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <section class="featured-story" id="featured-story" aria-labelledby="featured-story-heading">
+        <div class="featured-story-copy">
+          <div class="featured-story-meta">
+            <p class="eyebrow">Featured Data Story</p>
+            <span class="story-status status-live">Available now</span>
+          </div>
+          <h2 id="featured-story-heading">The COE Roller Coaster</h2>
+          <p class="featured-story-description">Track COE premium history, compare category results and explore bidding pressure in the original interactive analysis.</p>
+          <a class="featured-story-link" href="stories/coe-roller-coaster.html">Explore the full interactive story <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="featured-story-preview">
+          <img src="assets/coe-feature-preview.png" data-featured-preview data-fallback-src="assets/coe-feature-preview.png" alt="Actual COE premium time-series chart from the supplied interactive visualization." width="1028" height="410" loading="lazy">
+          <figcaption>Chart preview from the supplied visualization. Source and retrieval details are shown in the story.</figcaption>
+        </figure>
+      </section>
+      <div class="hero-bottom">
+        <span>One interactive story is live</span>
+        <span class="hero-separator" aria-hidden="true"></span>
+        <span>Seven more are planned</span>
+      </div>
+    </section>
+
+    <section class="story-section page-width" id="singapore" aria-labelledby="singapore-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / Singapore</p>
+          <h2 id="singapore-heading">Singapore Insights</h2>
+        </div>
+        <p class="section-note">A closer look at the forces shaping life in Singapore.</p>
+      </div>
+      <div class="story-list">
+        <a class="story-card story-card-live" href="stories/coe-roller-coaster.html">
+          <span class="story-card-top">
+            <span class="story-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 11 1.4-4.2a2 2 0 0 1 1.9-1.3h7.4a2 2 0 0 1 1.9 1.3L19 11"/><path d="M4.2 12.2c0-.7.5-1.2 1.2-1.2h13.2c.7 0 1.2.5 1.2 1.2v5.1H4.2z"/><path d="M7 17.3v2m10-2v2M6.6 14.2h2m6.8 0h2"/></svg>
+            </span>
+            <span class="story-status status-live">Available now</span>
+          </span>
+          <h3 class="story-card-title">The COE Roller Coaster</h3>
+          <p class="story-card-description">Understanding Singapore’s COE premiums and bidding demand.</p>
+        </a>
+        <article class="story-card story-card-planned">
+          <span class="story-card-top">
+            <span class="story-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9.2V21h13V9.2M9 21v-6h6v6"/><path d="M8 11h.01m8-.01h.01"/></svg>
+            </span>
+            <span class="story-status status-planned">Planned</span>
+          </span>
+          <h3 class="story-card-title">The Changing Face of HDB Property Prices</h3>
+          <p class="story-card-description">A future story about public-housing price trends.</p>
+        </article>
+        <article class="story-card story-card-planned">
+          <span class="story-card-top">
+            <span class="story-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="8" cy="7" r="3"/><path d="M2.8 20v-1.4a5.2 5.2 0 0 1 10.4 0V20M15 5h6m-3-3v6"/><path d="M16 13h4v7h-7v-4"/><path d="m13 18 7-7"/></svg>
+            </span>
+            <span class="story-status status-planned">Planned</span>
+          </span>
+          <h3 class="story-card-title">Are Singaporeans Really Getting Richer?</h3>
+          <p class="story-card-description">A future inquiry into income and prosperity.</p>
+        </article>
+        <article class="story-card story-card-planned">
+          <span class="story-card-top">
+            <span class="story-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="6" r="2.2"/><circle cx="5" cy="9" r="1.8"/><circle cx="19" cy="9" r="1.8"/><path d="M7.5 20v-2a4.5 4.5 0 0 1 9 0v2zM1.8 19v-1.4a3.2 3.2 0 0 1 3.8-3.1m16.6 4.5v-1.4a3.2 3.2 0 0 0-3.8-3.1"/></svg>
+            </span>
+            <span class="story-status status-planned">Planned</span>
+          </span>
+          <h3 class="story-card-title">Singapore Through the Generations</h3>
+          <p class="story-card-description">A future portrait of change across generations.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="story-section story-section-global" id="global" aria-labelledby="global-heading">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / The world</p>
+            <h2 id="global-heading">Global Insights</h2>
+          </div>
+          <p class="section-note">Big shifts, made easier to explore.</p>
+        </div>
+        <div class="story-list">
+          <article class="story-card story-card-planned">
+            <span class="story-card-top">
+              <span class="story-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/><path d="m4.5 6.5 2 1m13-1-2 1"/></svg>
+              </span>
+              <span class="story-status status-planned">Planned</span>
+            </span>
+            <h3 class="story-card-title">The World Transformation Time Machine</h3>
+            <p class="story-card-description">A planned journey through the world’s changing shape.</p>
+          </article>
+          <article class="story-card story-card-planned">
+            <span class="story-card-top">
+              <span class="story-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><ellipse cx="12" cy="6" rx="7.5" ry="3.2"/><path d="M4.5 6v5c0 1.8 3.4 3.2 7.5 3.2 1 0 2-.1 2.8-.3M19.5 6v5M4.5 11v5c0 1.8 3.4 3.2 7.5 3.2M15 15.5c0-1.4 1.7-2.5 3.8-2.5s3.7 1.1 3.7 2.5-1.7 2.5-3.7 2.5S15 17 15 15.5Zm3.8-2.5v5"/></svg>
+              </span>
+              <span class="story-status status-planned">Planned</span>
+            </span>
+            <h3 class="story-card-title">The Global Currency Race</h3>
+            <p class="story-card-description">A planned exploration of currencies on the world stage.</p>
+          </article>
+          <article class="story-card story-card-planned">
+            <span class="story-card-top">
+              <span class="story-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 2.5v4m5-4v4m-5 11v4m5-4v4M2.5 9.5h4m11 0h4m-19 5h4m11 0h4M10 10h4v4h-4z"/></svg>
+              </span>
+              <span class="story-status status-planned">Planned</span>
+            </span>
+            <h3 class="story-card-title">Corporate DNA — How Technology Companies Make Money</h3>
+            <p class="story-card-description">A planned look at the business models of technology companies.</p>
+          </article>
+          <article class="story-card story-card-planned">
+            <span class="story-card-top">
+              <span class="story-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m13 2.8-8 11h6l-.6 7.4 8.6-12h-6.3z"/><path d="M19.2 4.5v3m1.5-1.5h-3M5 4v2m1 1H4"/></svg>
+              </span>
+              <span class="story-status status-planned">Planned</span>
+            </span>
+            <h3 class="story-card-title">How the World Powers Itself</h3>
+            <p class="story-card-description">A planned story about the world’s energy mix.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-section page-width" id="under-the-hood" aria-labelledby="method-heading">
+      <div class="section-heading section-heading-stacked">
+        <div>
+          <p class="eyebrow">03 / How it works</p>
+          <h2 id="method-heading">Under the Hood</h2>
+        </div>
+        <p class="section-note">The story comes first. The plumbing stays simple and visible.</p>
+      </div>
+      <div class="method-intro">
+        <p>The COE story embeds the supplied standalone Plotly visualization, including its original data attribution, retrieval time, interactive controls and methodology. Python and Plotly produced this artifact; DataLens does not fetch or refresh its data today.</p>
+      </div>
+      <div class="architecture-panel">
+        <div class="architecture-heading">
+          <div>
+            <p class="architecture-label">Target architecture</p>
+            <h3>From public data to an interactive story</h3>
+          </div>
+          <div class="architecture-legend" aria-label="Status key">
+            <span><i class="legend-mark legend-implemented" aria-hidden="true"></i>In use</span>
+            <span><i class="legend-mark legend-planned" aria-hidden="true"></i>Planned</span>
+          </div>
+        </div>
+        <ol class="architecture-flow" aria-label="Public Data Sources, Python, Plotly HTML, GitHub Actions, GitHub Pages, DataLens">
+          <li class="architecture-step step-implemented">
+            <span class="step-kind">Source</span>
+            <span class="step-name">Public Data Sources</span>
+            <span class="step-status">Used by current story</span>
+          </li>
+          <li class="architecture-step step-implemented">
+            <span class="step-kind">Processing</span>
+            <span class="step-name">Python</span>
+            <span class="step-status">Used to create artifact</span>
+          </li>
+          <li class="architecture-step step-implemented">
+            <span class="step-kind">Visualization</span>
+            <span class="step-name">Plotly HTML</span>
+            <span class="step-status">Interactive story live</span>
+          </li>
+          <li class="architecture-step step-planned">
+            <span class="step-kind">Automation</span>
+            <span class="step-name">GitHub Actions</span>
+            <span class="step-status">Refresh jobs planned</span>
+          </li>
+          <li class="architecture-step step-planned">
+            <span class="step-kind">Hosting</span>
+            <span class="step-name">GitHub Pages</span>
+            <span class="step-status">Deployment planned</span>
+          </li>
+          <li class="architecture-step step-implemented">
+            <span class="step-kind">Website</span>
+            <span class="step-name">DataLens</span>
+            <span class="step-status">Preview implemented</span>
+          </li>
+        </ol>
+      </div>
+      <div class="status-columns">
+        <article class="status-panel">
+          <h3 class="status-heading status-heading-live">Implemented</h3>
+          <p>A static site, a dedicated COE story page, local and configurable external HTML embedding, and the supplied interactive Plotly artifact. The included source credits the Land Transport Authority’s COE dataset on data.gov.sg.</p>
+        </article>
+        <article class="status-panel">
+          <h3 class="status-heading status-heading-planned">Planned</h3>
+          <p>Additional authoritative sources, automated Python refresh and validation pipelines, scheduled GitHub Actions, the other seven visual stories, and a production GitHub Pages deployment. These are not running yet.</p>
+        </article>
+      </div>
+      <div class="repo-line">
+        <span>Source code repository</span>
+        <a data-repository-link href="#" hidden>Open the repository <span aria-hidden="true">↗</span></a>
+        <span data-repository-placeholder>Repository link not configured.</span>
+      </div>
+    </section>
+
+    <section class="about-section" id="about" aria-labelledby="about-heading">
+      <div class="page-width about-inner">
+        <div>
+          <p class="eyebrow">04 / About</p>
+          <h2 id="about-heading">Curious about the<br><em>patterns behind the numbers.</em></h2>
+        </div>
+        <div class="about-copy">
+          <p>DataLens is a space to explore the intersection of Data Architecture, Data Engineering, Analytics and AI. Each story aims to pair careful sourcing and clear methodology with an experience that invites people to look closer.</p>
+          <p class="profile-label">Creator profiles</p>
+          <div class="profile-links">
+            <a data-profile-link="linkedin" href="#" hidden>LinkedIn <span aria-hidden="true">↗</span></a>
+            <span data-profile-placeholder="linkedin">LinkedIn profile not configured</span>
+            <span class="profile-divider" aria-hidden="true">/</span>
+            <a data-profile-link="github" href="#" hidden>GitHub <span aria-hidden="true">↗</span></a>
+            <span data-profile-placeholder="github">GitHub profile not configured</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width">
+    <a class="brand brand-footer" href="index.html"><img src="assets/mark.svg" width="28" height="28" alt=""><span>DataLens<span class="brand-period">.</span></span></a>
+    <p>See the world differently through data.</p>
+    <a class="back-top" href="#main">Back to top ↑</a>
+  </footer>
+</body>
+</html>
