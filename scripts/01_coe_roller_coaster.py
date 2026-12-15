@@ -4,7 +4,7 @@ https://data.gov.sg/datasets/d_69b3380ad7e51aff3a7dcc84eba52b8a/view
 Licence: https://data.gov.sg/open-data-licence
 
 Install: python -m pip install requests pandas plotly
-Run:     python 01_coe_roller_coaster_v4.py
+Run:     python scripts/01_coe_roller_coaster.py
 Each run downloads fresh data and saves a standalone interactive HTML chart.
 Paste into Jupyter to display the complete HTML dashboard inline.
 """
@@ -226,30 +226,62 @@ def headline_cards(current, previous):
 
 
 def data_insight(df, latest, current, previous):
-    """Deterministic, descriptive insights; no model or causal inference."""
-    sentences = []
-    if "Category A" in current.index:
-        v = current.at["Category A", "premium"]
-        # Most recent valid observation on or before the five-year reference date.
-        old = df[(df["vehicle_class"] == "Category A") &
-                 (df["plot_date"] <= latest - pd.DateOffset(years=5)) & df["premium"].notna()]
-        if pd.notna(v) and not old.empty and old.iloc[-1]["premium"] > 0:
-            ref = old.iloc[-1]
-            pct = (v / ref["premium"] - 1) * 100
-            sentences.append(f"Category A stands at {money(v)}, compared with {money(ref['premium'])} in {ref['exercise']} ({pct:+.1f}%).")
-        elif pd.notna(v):
-            sentences.append(f"Category A's latest published premium is {money(v)}.")
-    if "Category B" in current.index and "Category A" in current.index:
-        a, b = current.at["Category A", "premium"], current.at["Category B", "premium"]
-        if pd.notna(a) and pd.notna(b):
-            if a == b:
-                sentences.append("Categories A and B recorded the same premium in the latest exercise.")
-            else:
-                higher, lower = ("B", "A") if b > a else ("A", "B")
-                sentences.append(f"Category {higher} was {money(abs(b-a))} above Category {lower} in the latest exercise.")
-    if not sentences:
-        sentences.append("Explore the historical trends by selecting a category and time period.")
-    return " ".join(sentences)
+    """Generate descriptive insights from published observations only."""
+    insights = []
+    def premium(rows, category):
+        return rows.at[category, "premium"] if category in rows.index else float("nan")
+
+    # Match the same month and bidding round, rather than approximate dates.
+    reference_date = latest - pd.DateOffset(years=1)
+    reference = df[df["plot_date"].eq(reference_date)].set_index("vehicle_class")
+    for years in (1, 5):
+        ref = df[df["plot_date"].eq(latest - pd.DateOffset(years=years))].set_index("vehicle_class")
+        parts = []
+        for category in ("Category A", "Category B"):
+            v, old = premium(current, category), premium(ref, category)
+            if pd.notna(v) and pd.notna(old) and old > 0:
+                change = (v / old - 1) * 100
+                parts.append(f"{category}: {money(v)} versus {money(old)} ({change:+.1f}%).")
+        insights.append((f"{years}-year premium movement", " ".join(parts) or "Matching historical premiums unavailable."))
+
+    # Signed B minus A spread; absolute gap measures convergence.
+    a, b = premium(current, "Category A"), premium(current, "Category B")
+    old_a, old_b = premium(reference, "Category A"), premium(reference, "Category B")
+    if pd.notna(a) and pd.notna(b):
+        gap = b - a
+        msg = (f"Category B is {money(abs(gap))} {'above' if gap > 0 else 'below'} Category A."
+               if gap else "Categories A and B have equal premiums.")
+        if a > 0:
+            msg += f" The signed B-minus-A spread is {gap/a*100:+.1f}% of Category A."
+        if pd.notna(old_a) and pd.notna(old_b):
+            old_gap = abs(old_b-old_a)
+            direction = "narrowed" if abs(gap) < old_gap else "widened" if abs(gap) > old_gap else "remained unchanged"
+            msg += f" The absolute gap has {direction} from {money(old_gap)} a year ago."
+    else:
+        msg = "Current A/B comparison unavailable."
+    insights.append(("Category A versus B", msg))
+
+    # Use all valid published observations, including the latest exercise.
+    parts = []
+    for category in ("Category A", "Category B"):
+        v = premium(current, category)
+        history = df.loc[df["vehicle_class"].eq(category), "premium"].dropna()
+        if pd.notna(v) and not history.empty:
+            peak, avg = history.max(), history.mean()
+            if peak > 0:
+                parts.append(f"{category}: {abs(v/peak-1)*100:.1f}% below its recorded peak of {money(peak)}; historical mean {money(avg)}.")
+    insights.append(("Historical perspective", " ".join(parts) or "Historical comparison unavailable."))
+
+    # Report ties and disclose incomplete category coverage.
+    pressure = current["pressure"].dropna()
+    if not pressure.empty:
+        maximum = pressure.max()
+        leaders = ", ".join(pressure[pressure.eq(maximum)].index)
+        msg = f"{leaders} recorded the highest observed bidding pressure: {ratio(maximum)} bids per available COE (among {len(pressure)} categories with valid ratios)."
+    else:
+        msg = "No valid bidding-pressure ratios for the latest exercise."
+    insights.append(("Bidding pressure", msg))
+    return "".join(f'<article class="insight"><strong>{escape(title)}</strong><p>{escape(body)}</p></article>' for title, body in insights)
 
 
 def build_html(df, retrieved_at, *, sample=False):
@@ -303,15 +335,16 @@ footer{{padding:4px 4px 12px;color:#526477;font-size:13px}} footer p{{margin-bot
 <h1>The COE Roller Coaster</h1><p class="intro">How has the cost of a Certificate of Entitlement changed — and what does the latest bidding exercise tell us?</p>
 <div class="meta"><span>Latest exercise: <strong>{escape(exercise)}</strong></span><span>Coverage: {first} onwards</span><span>Retrieved: {stamp}</span></div></header>
 <section class="kpis" aria-label="Latest premiums">{headline_cards(current,previous)}</section>
+<section class="panel"><h2>Key Market Insights</h2><p class="muted">Calculated from the latest published exercise and historical records. Comparisons use matching month and round; unavailable values are not estimated.</p>{data_insight(df,latest,current,previous)}</section>
 <section class="panel"><div class="charthead"><div><h2>How have COE premiums changed?</h2>
 <p class="muted">Select a period. Click category names below the chart to show or hide them.</p></div><div class="periods" aria-label="Time period">{buttons}</div></div>
-{trend}<div class="insight"><strong>The story behind the numbers</strong><p>{escape(data_insight(df,latest,current,previous))}</p></div></section>
+{trend}</section>
 <section class="panel"><h2>What is happening behind the prices?</h2><p class="muted">Latest exercise · {escape(exercise)} · Bids received per available COE</p>
 {demand}<p class="muted">The dotted line marks 1.0x: bids received equal the available quota.{escape(missing_note)}</p>
 <details id="pressure-details"><summary>Explore historical bidding pressure</summary><p class="muted">The period selected above also applies here. Category visibility is independent.</p>{pressure}</details></section>
 <footer><p><strong>Source:</strong> Land Transport Authority (LTA) — <a href="{SOURCE_URL}" target="_blank" rel="noopener">COE Bidding Results / Prices (data.gov.sg)</a>.</p>
 <p>Retrieved {stamp}. Made available under the <a href="{LICENCE_URL}" target="_blank" rel="noopener">Singapore Open Data Licence</a>. Independent visualisation, not an official LTA product.</p>
-<details><summary>Methodology and data limitations</summary><p>Premiums are in nominal Singapore dollars. KPI changes compare the latest published exercise with the immediately preceding published exercise, where both values are available. Bidding pressure is bids received divided by quota; zero or missing quotas produce no ratio. Missing values are not estimated. Round 1 and 2 are placed on the 1st and 15th for plotting only; these are not actual bidding dates. Category descriptions are simplified and eligibility has changed over time. A relationship between bidding pressure and premiums does not establish causation.</p></details></footer>
+<details><summary>Methodology and data limitations</summary><p>Premiums are in nominal Singapore dollars. Historical peaks and arithmetic means use all valid published premiums for each category, including the latest exercise. Annual comparisons use the same month and bidding round. The percentage A/B spread uses Category A as denominator; convergence compares absolute gaps. KPI changes compare the latest published exercise with the immediately preceding published exercise, where both values are available. Bidding pressure is bids received divided by quota; zero or missing quotas produce no ratio. Missing values are not estimated. Round 1 and 2 are placed on the 1st and 15th for plotting only; these are not actual bidding dates. Category descriptions are simplified and eligibility has changed over time. A relationship between bidding pressure and premiums does not establish causation.</p></details></footer>
 </main><script>
 const ranges = {json.dumps(ranges)};
 const controls = document.querySelectorAll('[data-period]');
