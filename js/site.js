@@ -13,27 +13,31 @@
     }
   };
 
-  const setExternalLink = (link, placeholder, value) => {
+  const setExternalLink = (link, value) => {
     if (isHttpsUrl(value)) {
       link.href = value;
       link.hidden = false;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      if (placeholder) placeholder.hidden = true;
     }
   };
 
   const applyContactSettings = (config) => {
     const repositoryLink = document.querySelector('[data-repository-link]');
-    const repositoryPlaceholder = document.querySelector('[data-repository-placeholder]');
-    if (repositoryLink) setExternalLink(repositoryLink, repositoryPlaceholder, config.repositoryUrl);
+    if (repositoryLink) {
+      setExternalLink(repositoryLink, config.repositoryUrl);
+      repositoryLink.closest('.repo-line').hidden = repositoryLink.hidden;
+    }
 
+    const profiles = document.querySelector('.profile-links');
+    if (!profiles) return;
     const creator = config.creator || {};
-    ['linkedin', 'github'].forEach((key) => {
-      const link = document.querySelector(`[data-profile-link="${key}"]`);
-      const placeholder = document.querySelector(`[data-profile-placeholder="${key}"]`);
-      if (link) setExternalLink(link, placeholder, creator[`${key}Url`]);
-    });
+    const links = profiles.querySelectorAll('[data-profile-link]');
+    links.forEach((link) => setExternalLink(link, creator[link.dataset.profileLink + 'Url']));
+    const visible = profiles.querySelectorAll('[data-profile-link]:not([hidden])').length;
+    profiles.hidden = visible === 0;
+    document.querySelector('.profile-label').hidden = visible === 0;
+    profiles.querySelector('.profile-divider').hidden = visible < 2;
   };
 
   const resizeSameOriginFrame = (frame) => {

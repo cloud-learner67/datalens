@@ -45,12 +45,12 @@
             <span class="story-status status-live">Available now</span>
           </div>
           <h2 id="featured-story-heading">The COE Roller Coaster</h2>
-          <p class="featured-story-description">Track COE premium history, compare category results and explore bidding pressure in the original interactive analysis.</p>
+          <p class="featured-story-description">Explore how Singapore’s COE premiums have changed over time and compare bidding demand across vehicle categories.</p>
           <a class="featured-story-link" href="stories/coe-roller-coaster.html">Explore the full interactive story <span aria-hidden="true">↗</span></a>
         </div>
         <figure class="featured-story-preview">
-          <img src="assets/coe-feature-preview.png" data-featured-preview data-fallback-src="assets/coe-feature-preview.png" alt="Actual COE premium time-series chart from the supplied interactive visualization." width="1028" height="410" loading="lazy">
-          <figcaption>Chart preview from the supplied visualization. Source and retrieval details are shown in the story.</figcaption>
+          <img src="assets/coe-feature-preview.png" data-featured-preview data-fallback-src="assets/coe-feature-preview.png" alt="Line chart showing historical COE premiums by vehicle category." width="1028" height="410" loading="lazy">
+          <figcaption>Historical snapshot of COE premiums. See the full story for the data source and retrieval date.</figcaption>
         </figure>
       </section>
       <div class="hero-bottom">
@@ -172,15 +172,15 @@
           <p class="eyebrow">03 / How it works</p>
           <h2 id="method-heading">Under the Hood</h2>
         </div>
-        <p class="section-note">The story comes first. The plumbing stays simple and visible.</p>
+        <p class="section-note">How DataLens turns public records into interactive stories.</p>
       </div>
       <div class="method-intro">
-        <p>The COE story embeds the supplied standalone Plotly visualization, including its original data attribution, retrieval time, interactive controls and methodology. Python and Plotly produced this artifact; DataLens does not fetch or refresh its data today.</p>
+        <p>The COE story lets you compare auction results and trace the figures back to the Land Transport Authority’s dataset on data.gov.sg. It includes the retrieval time and explains how the figures are calculated.</p>
       </div>
       <div class="architecture-panel">
         <div class="architecture-heading">
           <div>
-            <p class="architecture-label">Target architecture</p>
+            <p class="architecture-label">Platform architecture</p>
             <h3>From public data to an interactive story</h3>
           </div>
           <div class="architecture-legend" aria-label="Status key">
@@ -192,49 +192,48 @@
           <li class="architecture-step step-implemented">
             <span class="step-kind">Source</span>
             <span class="step-name">Public Data Sources</span>
-            <span class="step-status">Used by current story</span>
+            <span class="step-status">Operational</span>
           </li>
           <li class="architecture-step step-implemented">
             <span class="step-kind">Processing</span>
             <span class="step-name">Python</span>
-            <span class="step-status">Used to create artifact</span>
+            <span class="step-status">Operational</span>
           </li>
           <li class="architecture-step step-implemented">
             <span class="step-kind">Visualization</span>
             <span class="step-name">Plotly HTML</span>
-            <span class="step-status">Interactive story live</span>
+            <span class="step-status">Operational</span>
           </li>
           <li class="architecture-step step-planned">
             <span class="step-kind">Automation</span>
             <span class="step-name">GitHub Actions</span>
-            <span class="step-status">Refresh jobs planned</span>
+            <span class="step-status">Automated refresh planned</span>
           </li>
-          <li class="architecture-step step-planned">
+          <li class="architecture-step step-implemented">
             <span class="step-kind">Hosting</span>
             <span class="step-name">GitHub Pages</span>
-            <span class="step-status">Deployment planned</span>
+            <span class="step-status">Live</span>
           </li>
           <li class="architecture-step step-implemented">
             <span class="step-kind">Website</span>
             <span class="step-name">DataLens</span>
-            <span class="step-status">Preview implemented</span>
+            <span class="step-status">Publicly available</span>
           </li>
         </ol>
       </div>
       <div class="status-columns">
         <article class="status-panel">
           <h3 class="status-heading status-heading-live">Implemented</h3>
-          <p>A static site, a dedicated COE story page, local and configurable external HTML embedding, and the supplied interactive Plotly artifact. The included source credits the Land Transport Authority’s COE dataset on data.gov.sg.</p>
+          <p>The Python pipeline retrieves and prepares COE auction data. Plotly turns the results into an interactive HTML visualisation. GitHub tracks changes to the code, and GitHub Pages publishes DataLens for public access.</p>
         </article>
         <article class="status-panel">
           <h3 class="status-heading status-heading-planned">Planned</h3>
-          <p>Additional authoritative sources, automated Python refresh and validation pipelines, scheduled GitHub Actions, the other seven visual stories, and a production GitHub Pages deployment. These are not running yet.</p>
+          <p>Plans include scheduled data refreshes through GitHub Actions, additional data quality checks and the remaining seven visualisations across Singapore and Global Insights.</p>
         </article>
       </div>
-      <div class="repo-line">
+      <div class="repo-line" hidden>
         <span>Source code repository</span>
         <a data-repository-link href="#" hidden>Open the repository <span aria-hidden="true">↗</span></a>
-        <span data-repository-placeholder>Repository link not configured.</span>
       </div>
     </section>
 
@@ -245,14 +244,15 @@
           <h2 id="about-heading">Curious about the<br><em>patterns behind the numbers.</em></h2>
         </div>
         <div class="about-copy">
-          <p>DataLens is a space to explore the intersection of Data Architecture, Data Engineering, Analytics and AI. Each story aims to pair careful sourcing and clear methodology with an experience that invites people to look closer.</p>
-          <p class="profile-label">Creator profiles</p>
-          <div class="profile-links">
+          <p>DataLens is an independent initiative exploring the intersection of Data Architecture, Data Engineering, Analytics and AI.</p>
+          <p>Its purpose is to transform authoritative public data into meaningful, interactive stories that encourage discovery and informed understanding.</p>
+          <p>The platform is being developed incrementally using AI-assisted engineering, with an emphasis on architectural simplicity, transparency, portability and low operating costs.</p>
+          <p><strong>The sophistication should be in the insights, not the infrastructure.</strong></p>
+          <p class="profile-label" hidden>Creator profiles</p>
+          <div class="profile-links" hidden>
             <a data-profile-link="linkedin" href="#" hidden>LinkedIn <span aria-hidden="true">↗</span></a>
-            <span data-profile-placeholder="linkedin">LinkedIn profile not configured</span>
-            <span class="profile-divider" aria-hidden="true">/</span>
+            <span class="profile-divider" hidden aria-hidden="true">/</span>
             <a data-profile-link="github" href="#" hidden>GitHub <span aria-hidden="true">↗</span></a>
-            <span data-profile-placeholder="github">GitHub profile not configured</span>
           </div>
         </div>
       </div>
