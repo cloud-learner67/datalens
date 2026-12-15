@@ -10,22 +10,60 @@ DataLens is a public-data storytelling portfolio: its evidence and interactive s
 - **Palette:** warm off-white `#F6F7F5` and white surfaces frame deep ink navy `#142B3B`; DataLens teal `#087F8C` marks active stories, actions, and analytical wayfinding. Muted slate supports metadata. Amber is reserved for planned states, not performance claims.
 - **Layout:** compact editorial header and modest introduction lead into a featured COE story with a real chart preview, followed by a two-column desktop/single-column mobile grid of icon-led story cards. The available story is visually emphasized over planned cards. The COE page keeps the site navigation and breadcrumb, then gives the original interactive visualization the available width without a duplicate outer headline or decorated shell.
 - **Signature motifs:** a custom small-window logomark suggesting a lens over a data grid; fine teal rules beside section labels; compact teal and amber availability states.
-- **Interaction:** ordinary links, clear focus states, native semantic disclosures, and a preserved original Plotly embed. The homepage chart preview is cropped from the supplied visualization, not fabricated; an optional stable HTTPS image URL can keep it current alongside external HTML. Local/same-origin frame height follows the visualization's main content, including disclosure open/close changes. A separate-origin source uses a responsive fallback height because the browser will not expose its document to the parent. No decorative motion, tracking, or unnecessary controls.
+- **Interaction:** ordinary links, clear focus states, native semantic disclosures, and a interactive Plotly embed. The homepage chart preview is cropped from the original visualization, not fabricated; an optional stable HTTPS image URL can keep it current alongside external HTML. Local/same-origin frame height follows the visualization's main content, including disclosure open/close changes. A separate-origin source uses a responsive fallback height because the browser will not expose its document to the parent. No decorative motion, tracking, or unnecessary controls.
 - **Typography:** system sans-serif for UI and navigation; a restrained system serif for selected editorial headings. Card titles and descriptions have independent full-width rows and comfortable line-height. Navigation and technical step labels remain legible on smaller screens. No remote font dependency.
 - **Brand:** “See the world differently through data.” Clear, curious, evidence-minded. Headlines ask concrete questions; microcopy explains state rather than selling. Example: “What does bidding pressure add to the price story?” and “Seven stories are planned; no results are shown before their data is ready.”
 - **Wordmark:** the DataLens name paired with an original inline SVG mark of three measured columns inside a fine rectangular frame.
 
 ## Technical architecture
 
-- **Format:** plain HTML, CSS, JavaScript, JSON and a standalone supplied Plotly HTML document. No build step, framework, app server, database, APIs, or third-party runtime dependencies are introduced.
-- **Routes:** `index.html` is the landing page; `stories/coe-roller-coaster.html` is the implemented, shareable story page; `stories/story-template.html` is the reusable static source template. All remaining stories are presented as planned on the home page.
-- **Visualization integration:** `visualizations/01_coe_roller_coaster.html` remains a byte-for-byte copy of the supplied artifact. `site-config.json` selects either its local relative URL (empty external URL) or one stable public HTTPS HTML URL, and optionally selects the featured preview image from a stable HTTPS URL. The story page reads this small JSON file at runtime and links directly to whichever source it embeds. Replacing the HTML and optional image at their stable URLs requires no DataLens rebuild; switching either URL only requires changing static configuration.
-- **Frame sizing:** same-origin content uses the visualization's `main` element as its height source and observes it with `ResizeObserver` plus a native `toggle` event listener. This avoids using iframe viewport `scrollHeight`, which cannot shrink after a disclosure expands. Cross-origin content cannot be measured without cooperation from its source; a responsive height fallback and independent-open link remain available. Where DataLens and the visualization share an origin (for example, separate paths on `USERNAME.github.io`), browser access and automatic sizing work.
-- **Under the Hood flow:** a status-coded diagram shows `Public Data Sources → Python → Plotly HTML → GitHub Actions → GitHub Pages → DataLens`. The supplied artifact and preview site are available; automated refresh and production deployment remain planned.
-- **Preview:** Python's standard-library HTTP server serves the files locally; the managed project runtime serves the same static folder on port 3000 for preview. This server is development/preview-only, not a production dependency.
-- **Deployment:** the root static files can be served by GitHub Pages or another static host. Cross-origin iframe embedding requires the visualization host to allow browser framing; the supplied standalone HTML and its source data remain independently available.
-- **Portability:** relative page, asset, and configuration paths support both a domain-root deployment and a GitHub Pages project subpath.
+```mermaid
+flowchart TD
+    A[LTA / data.gov.sg] --> B[Python / Requests]
+    B --> C[Pandas validation and transformation]
+    C --> D[Deterministic analytical narratives]
+    D --> E[Standalone Plotly HTML]
+    E --> F[Manual Git commit and push]
+    F --> G[GitHub Pages]
+    G --> H[DataLens website]
+    I[Planned scheduled GitHub Actions refresh] -.-> B
+```
 
-## Operating boundary
+### Data processing
 
-Implemented: the DataLens shell, a featured COE card with an actual chart crop, responsive story cards, the original COE embed, local/external source selection, optional preview-image source selection, local/same-origin content-aware frame sizing, the reusable story template, and the preview website. The current COE HTML was independently produced using Python and Plotly; DataLens does not refresh its data. Planned/not implemented: the other seven visualizations, automated Python data refresh and validation, scheduled GitHub Actions refresh jobs, production GitHub Pages deployment, custom domains, monetization, and any personal name or profile URLs.
+`scripts/01_coe_roller_coaster.py` retrieves the official CSV using the dataset download API, validates required columns and exercise/category keys, removes identical duplicates and rejects conflicting keys. Missing values are not imputed; negative numeric values are treated as missing. Bidding pressure is bids received divided by positive quota. Month and round determine plotting positions, not actual bidding dates.
+
+The script calculates latest premiums, previous-exercise changes, matching one- and five-year comparisons, Category A/B spreads, historical peak and mean comparisons, and latest bidding pressure. Narratives are deterministic and descriptive, not forecasts or causal explanations. Plotly JavaScript is embedded in the generated HTML. The output is replaced only after generation succeeds; failed retrieval does not substitute simulated data.
+
+### Presentation and hosting
+
+- Plain HTML, CSS, JavaScript and JSON; no production backend, database, authentication or build framework.
+- `index.html` is the homepage; `stories/coe-roller-coaster.html` is the live story; `stories/story-template.html` supports future stories.
+- `visualizations/01_coe_roller_coaster.html` is generated by Python. `site-config.json` selects the bundled relative URL or an optional stable external HTTPS URL and preview image.
+- Same-origin frame sizing follows content using ResizeObserver and disclosure events, as specified in the original design. Cross-origin content uses a responsive fallback and independent-open link; external hosts must permit framing.
+- Relative paths support repository-subpath hosting. Local preview uses `python -m http.server 8000 --bind 127.0.0.1`; production is independent of Manus.
+- The homepage preview image is a static chart crop; it is not automatically regenerated.
+
+## Operating model
+
+Live site: https://cloud-learner67.github.io/datalens/
+
+Repository: https://github.com/cloud-learner67/datalens
+
+Manual refresh: run `python scripts/01_coe_roller_coaster.py` from the project root, review output, commit the changed artifact and push to `main`. Verify Pages deployment and public rendering. Python, requests, pandas and plotly are generation-time dependencies, not server-side production dependencies.
+
+## Implementation status
+
+| Capability | Status |
+|---|---|
+| Static website and COE story | Implemented and publicly deployed |
+| Manual ingestion, validation and HTML generation | Implemented |
+| Dynamic market insights | Implemented and user-verified |
+| Desktop and mobile presentation | User-tested; mobile accepted for MVP |
+| Scheduled refresh and failure notifications | Planned |
+| Seven additional stories | Planned |
+| AI-generated narratives, custom domain, monetization | Not implemented |
+
+## Architecture decisions and limitations
+
+Keep infrastructure minimal; use deterministic calculations for explainability and static hosting for portability. Freshness depends on source publication and manual refresh until automation is implemented. Category definitions may change over time. No availability SLA is asserted. The original frame-sizing design is retained, but detailed regression testing is not recorded here. Future automation must preserve validation and avoid publishing failed or incomplete outputs.
