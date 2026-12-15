@@ -1,89 +1,135 @@
 # DataLens
 
-A lightweight, static public-data storytelling site. The COE Roller Coaster page embeds the supplied standalone Plotly HTML; the other seven stories are identified as planned. The homepage features a genuine chart crop from that supplied file. No framework, build step, backend, database, paid API, tracking tag, or scheduled refresh job is included.
+**See the world differently through data.**
 
-## Source layout
+DataLens is an independent public-data intelligence and storytelling initiative exploring Data Architecture, Data Engineering, Analytics and AI-assisted engineering. It transforms authoritative public datasets into interactive stories using a lightweight, reproducible architecture.
+
+- [Live website](https://cloud-learner67.github.io/datalens/)
+- [The COE Roller Coaster](https://cloud-learner67.github.io/datalens/stories/coe-roller-coaster.html)
+
+> The sophistication should be in the insights, not the infrastructure.
+
+## Current capabilities
+
+The first live story explores Singapore's Certificate of Entitlement (COE) bidding results from January 2010 onwards. It provides:
+
+- Latest premiums and changes from the preceding published bidding exercise.
+- Interactive historical premium and bidding-pressure charts with period and category controls.
+- Dynamically calculated one-year and five-year premium movements, Category A/B price gaps, historical peak and average comparisons, and bidding-pressure insights.
+- Source attribution, retrieval timestamps and transparent methodology.
+
+Seven additional stories are planned, not yet live. Data retrieval and HTML generation are implemented; scheduled refresh and publishing are not yet automated.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[LTA / data.gov.sg] --> B[Python: retrieve CSV]
+    B --> C[Pandas: validate and transform]
+    C --> D[Calculate metrics and narratives]
+    D --> E[Plotly: standalone HTML]
+    E --> F[Git commit and push - manual]
+    F --> G[GitHub Pages deployment]
+    G --> H[DataLens website and interactive story]
+```
+
+The processing layer runs independently of the static presentation layer. The generated HTML embeds Plotly locally; visitors do not need Python, a database or a running application server. The current operating model is manual execution and Git publishing, followed by GitHub Pages deployment.
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Source | LTA / data.gov.sg | Public COE dataset |
+| Ingestion | Python, requests | Download fresh source CSV |
+| Transformation | Pandas | Validation, cleansing and derived metrics |
+| Analytics | Python | Deterministic descriptive narratives |
+| Visualisation | Plotly | Interactive standalone HTML |
+| Presentation | HTML, CSS, JavaScript, JSON | Responsive website and story embedding |
+| Version control and hosting | Git, GitHub, GitHub Pages | Source and generated artifact publishing |
+
+AI-assisted engineering supports development; no runtime LLM or paid AI API is required.
+
+## Repository structure
 
 ```text
-.nojekyll                                  Keep Pages hosting static and build-free
-index.html                                 Home, Singapore / Global stories, About, Under the Hood
-stories/coe-roller-coaster.html            Dedicated interactive story URL
-stories/story-template.html                Copy-ready source template (no sample data)
-visualizations/01_coe_roller_coaster.html  Supplied standalone visualization, unmodified
-assets/coe-feature-preview.png             Chart crop from the supplied COE visualization
-assets/mark.svg                             Original DataLens site mark
-assets/mark.png                             Project-panel logo asset
-site-config.json                            Embed/preview URLs and blank creator/repository placeholders
-css/site.css                                Shared responsive styling
-js/site.js                                  Config loading, preview/embed selection and frame sizing
-app.config.ts                               Webdev project branding metadata (not used at runtime)
-manus-routes.json                           Managed preview route manifest
-architecture.md                             Design and implementation architecture
-requirements.md                             Product scope and acceptance checks
+index.html                                 Homepage and platform overview
+scripts/01_coe_roller_coaster.py            COE ingestion, analytics and HTML generation
+visualizations/01_coe_roller_coaster.html   Generated interactive dashboard
+stories/coe-roller-coaster.html             Public story page
+stories/story-template.html                Template for future stories
+assets/                                    Branding and static chart preview
+css/site.css                               Shared responsive styling
+js/site.js                                 Configuration, embedding and frame sizing
+site-config.json                           Story and repository configuration
+architecture.md                            Original architecture documentation
+requirements.md                            Original product scope and acceptance checks
+.nojekyll                                  Static Pages hosting
 ```
 
-The visualization was copied byte-for-byte from the supplied file. The homepage preview is a crop of its actual COE premium chart; it adds no data, labels or analytical claims. The project is plain HTML, CSS, JavaScript and JSON, and all in-site links are relative so the same files can be hosted at a domain root or in a GitHub Pages repository subpath.
+Development metadata from the original Manus export may also be present; Manus is not required at runtime. This README describes the evolved implementation; original design documents may retain earlier assumptions.
 
-## Local preview
+## Run locally
 
-From the project root, run Python 3's built-in static server:
+Install Python 3 and the required packages (use an activated Conda environment if preferred). From the repository root:
 
 ```bash
-python3 -m http.server 8000 --bind 127.0.0.1
+python -m pip install requests pandas plotly
+python scripts/01_coe_roller_coaster.py
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/` for the landing page and `http://127.0.0.1:8000/stories/coe-roller-coaster.html` for the visualization. Use an HTTP server rather than opening the pages as `file://`; the pages load `site-config.json` with `fetch`.
+Open [the local homepage](http://127.0.0.1:8000/) or [the COE story](http://127.0.0.1:8000/stories/coe-roller-coaster.html). Use HTTP rather than opening the homepage directly from disk because the site loads JSON configuration using `fetch`.
 
-## Configure a hosted visualization
+The script retrieves fresh data and writes `visualizations/01_coe_roller_coaster.html`. The output directory is included in the repository. A successful run opens the generated dashboard in a browser.
 
-Edit `site-config.json`:
+## Refresh and publish
 
-```json
-{
-  "visualizations": {
-    "coe": {
-      "previewUrl": "https://USERNAME.github.io/coe-data/coe-feature-preview.png",
-      "externalUrl": "https://USERNAME.github.io/coe-data/01_coe_roller_coaster.html",
-      "localUrl": "visualizations/01_coe_roller_coaster.html"
-    }
-  },
-  "creator": { "linkedinUrl": "", "githubUrl": "" },
-  "repositoryUrl": ""
-}
+From the repository root, run the script as above. Verify the latest exercise, retrieval timestamp, analytical narratives and interactive controls. Then review and publish the generated artifact:
+
+```bash
+git status
+git diff --stat
+git add visualizations/01_coe_roller_coaster.html
+git commit -m "Refresh COE data"
+git push origin main
 ```
 
-Use the public HTTPS URL of a standalone HTML file from a static host that permits iframe embedding. The browser loads `externalUrl` when it is set; leave it empty for the bundled local file. `localUrl` is relative to the site root and is the fallback when no external URL is set. `previewUrl` optionally selects the featured card's HTTPS image; leave it as `assets/coe-feature-preview.png` to use the bundled chart crop. If the configured remote image cannot load, the bundled image is used instead. DataLens measures the visualization's content when it is local or shares the site's origin (for example, separate paths on `USERNAME.github.io`). Creator and source-repository URLs are intentionally blank until the owner supplies real URLs.
+If the script or other source files were intentionally changed, review and stage those separately as appropriate. If no files changed, no commit is necessary. Check the [deployment workflow](https://github.com/cloud-learner67/datalens/actions) and verify the live story after deployment.
 
-Set the external HTML and, optionally, preview-image URLs once and publish the site/configuration. Later, an independent refresh workflow may replace either asset at its stable URL. DataLens adds a cache-busting query value to configured external HTML and preview-image requests, so refreshing the interactive story and matching preview does not require rebuilding or republishing DataLens. The refresh workflow and its schedule are not part of this proof of concept. Confirm that the HTML host allows framing and serves the files to visitors without credentials.
+## Data quality and analytical methodology
 
-For local iteration, keep `externalUrl` empty and `previewUrl` set to its bundled image. To replace the local visualization, put the replacement at the same path or update `localUrl`; recapture the thumbnail from that real artifact if its chart changes. Keep attribution and methodology in the source visualization document.
+- Required source columns, valid months, bidding rounds and categories are checked.
+- Identical duplicate rows are removed; conflicting records for the same month, round and category cause execution to fail.
+- Invalid numeric values are treated as missing; missing values are not imputed. Zero or missing quotas do not produce a bidding-pressure ratio.
+- Bidding pressure is bids received divided by available quota.
+- Historical year comparisons use matching month and bidding round when available. Premiums are nominal Singapore dollars; historical averages are based on available observations, not inflation-adjusted values.
+- Plotting positions on the first and fifteenth of each month distinguish bidding rounds; they are not actual bidding dates.
+- Category eligibility has changed over time. Descriptive associations do not establish causation.
+- The previous HTML is retained if retrieval or dashboard generation fails before replacement; no simulated data is substituted.
 
-## Reuse the story-page template
+## Architecture decisions and limitations
 
-Copy `stories/story-template.html` to a descriptive path, replace its page title, breadcrumb and iframe title, and set `data-story-key`. Then add that key and a local or stable external HTML URL under `visualizations` in `site-config.json`. Add a landing-page card and its path/title to `manus-routes.json`. Do not expose a planned visualization as live until its real data story exists. The source template itself contains no chart or sample data.
+| Decision | Rationale / trade-off |
+|---|---|
+| Static hosting | Minimal infrastructure and maintenance; no server-side queries |
+| Generated HTML | Portable interactive stories; artifacts must be regenerated to refresh data |
+| Deterministic analytics | Explainable, reproducible insights without inference costs |
+| Manual refresh | Simple initial operating model; freshness depends on execution and publication |
 
-## Deploy on GitHub Pages
+The homepage chart thumbnail is a static snapshot and may need manual recapture after chart changes. Same-origin embedding supports automatic frame sizing; external cross-origin embeds may require scrollbars or direct opening. The platform has no required paid API or database. Public GitHub Pages hosting is intended to have no recurring hosting charge within applicable [service limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits); this is not a cost or availability guarantee.
 
-1. Create a GitHub repository for the website and add the contents of this source folder at the repository root (including `index.html`, `assets/`, `css/`, `js/`, `stories/`, `visualizations/` and `site-config.json`).
-2. Push the site files to the default branch, usually `main`.
-3. In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and the `/ (root)` folder, then save.
-4. Wait for the Pages deployment, then test the homepage and `/stories/coe-roller-coaster.html` URL. Relative paths are used, so a project site at `https://USERNAME.github.io/REPOSITORY/` works as well as a user site.
-5. If the visualization lives in a separate Pages project, set its stable public HTML URL in `site-config.json` before publishing the DataLens configuration. If desired, configure a stable hosted preview-image URL beside it.
+## Roadmap
 
-No Node installation, bundler, database, environment secret or Manus runtime is required for production hosting. Optional external visualization and image URLs depend on their chosen static host; no separate DataLens backend is required.
+| Enhancement | Status |
+|---|---|
+| Public website and first interactive story | Implemented |
+| Live source retrieval and dynamic insights | Implemented |
+| Manual refresh and publishing | Implemented |
+| Scheduled refresh with GitHub Actions | Planned |
+| Operational freshness checks and failure notifications | Planned |
+| Additional stories and reusable processing components | Planned |
+| AI-powered analytical features where justified | Exploratory |
 
-## Costs and operating model
+## Data attribution
 
-Expected required recurring website hosting cost: **$0/month** when the site and visualization are hosted as public repositories on GitHub Pages. GitHub's official documentation says Pages is available for public repositories on GitHub Free; the published site limit is 1 GB and the soft bandwidth limit is 100 GB/month. These limits may change, and this is not a service-level guarantee. Standard GitHub-hosted Actions runner usage is free for public repositories; no Actions job is configured here. Optional custom-domain registration would be a separate fee set by the chosen registrar and is not required.
+Source: Land Transport Authority (LTA), [COE Bidding Results / Prices](https://data.gov.sg/datasets/d_69b3380ad7e51aff3a7dcc84eba52b8a/view), made available under the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence).
 
-This build introduces no paid API, paid font, visitor analytics, ads, or database. Public data endpoints and usage terms depend on future sources. The Manus preview project is for review only; this site does not need Manus hosting after export. No public deployment, purchase, scheduled task or refresh workflow was performed.
-
-Official cost/limit references (checked December 2026): [GitHub Pages limits and availability](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage).
-
-## Known limitations
-
-- A remote cross-origin iframe cannot expose its document height to the parent without cooperation from the visualization document. The bundled local document, and an external document on the same origin, are measured and resized automatically as content and native disclosures change. A cross-origin page uses a viewport-responsive estimated height; if its content grows substantially or a long disclosure is expanded, the iframe may show its own scrollbar. The direct-open link remains available. Hosting both pages under the same origin avoids this limitation.
-- Some external hosts send headers that disallow iframes. Choose an HTTPS static host that permits framing; the source HTML can still be opened directly if embedding fails.
-- The visualization data and its displayed retrieval timestamp are those in the supplied file. They are not refreshed by DataLens today. The bundled homepage chart crop is a static snapshot; if the story's data/chart changes, a future refresh process must replace the preview image as well to keep it current.
-- The source/repository and creator-profile links stay as unconfigured placeholders until real URLs are added to `site-config.json`.
-- The Manus preview and internal project dashboard are development tooling. The exported static site itself does not depend on Manus, and public deployment remains an owner action.
+DataLens is an independent visualisation initiative, not an official LTA product. Refer to each story for its retrieval timestamp, methodology and limitations.
