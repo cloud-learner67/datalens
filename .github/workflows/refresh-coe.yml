@@ -1,0 +1,70 @@
+name: Refresh COE and deploy DataLens
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 06:17 Singapore time (22:17 UTC on the preceding day).
+    - cron: '17 22 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: datalens-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Retrieve fresh COE data and generate HTML
+        # The original script opens a browser after saving. Disable that on Linux CI.
+        env:
+          BROWSER: /usr/bin/true
+        run: python scripts/01_coe_roller_coaster.py
+
+      - name: Verify generated output and assemble static site
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s visualizations/01_coe_roller_coaster.html
+          grep -q 'The COE Roller Coaster' visualizations/01_coe_roller_coaster.html
+          grep -q 'Retrieved:' visualizations/01_coe_roller_coaster.html
+          mkdir -p _site
+          cp index.html site-config.json .nojekyll _site/
+          cp -r assets css js stories visualizations _site/
+          test -s _site/index.html
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
