@@ -54,9 +54,9 @@
         </figure>
       </section>
       <div class="hero-bottom">
-        <span>One interactive story is live</span>
+        <span>Two interactive stories are available</span>
         <span class="hero-separator" aria-hidden="true"></span>
-        <span>Seven more are planned</span>
+        <span>Six more are planned</span>
       </div>
     </section>
 
@@ -79,16 +79,16 @@
           <h3 class="story-card-title">The COE Roller Coaster</h3>
           <p class="story-card-description">Understanding Singapore’s COE premiums and bidding demand.</p>
         </a>
-        <article class="story-card story-card-planned">
+        <a class="story-card story-card-live" href="stories/hdb-property-explorer.html">
           <span class="story-card-top">
             <span class="story-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9.2V21h13V9.2M9 21v-6h6v6"/><path d="M8 11h.01m8-.01h.01"/></svg>
             </span>
-            <span class="story-status status-planned">Planned</span>
+            <span class="story-status status-live">Available now</span>
           </span>
           <h3 class="story-card-title">The Changing Face of HDB Property Prices</h3>
-          <p class="story-card-description">A future story about public-housing price trends.</p>
-        </article>
+          <p class="story-card-description">Compare resale prices across towns and trace quarterly changes since 2017.</p>
+        </a>
         <article class="story-card story-card-planned">
           <span class="story-card-top">
             <span class="story-icon" aria-hidden="true">
@@ -188,7 +188,7 @@
             <span><i class="legend-mark legend-planned" aria-hidden="true"></i>Planned</span>
           </div>
         </div>
-        <ol class="architecture-flow" aria-label="Public Data Sources, Python, Plotly HTML, GitHub Actions, GitHub Pages, DataLens">
+        <ol class="architecture-flow" aria-label="Public Data Sources, Python, Interactive HTML, GitHub Actions, GitHub Pages, DataLens">
           <li class="architecture-step step-implemented">
             <span class="step-kind">Source</span>
             <span class="step-name">Public Data Sources</span>
@@ -201,13 +201,13 @@
           </li>
           <li class="architecture-step step-implemented">
             <span class="step-kind">Visualization</span>
-            <span class="step-name">Plotly HTML</span>
+            <span class="step-name">Interactive HTML</span>
             <span class="step-status">Operational</span>
           </li>
-          <li class="architecture-step step-planned">
+          <li class="architecture-step step-implemented">
             <span class="step-kind">Automation</span>
             <span class="step-name">GitHub Actions</span>
-            <span class="step-status">Automated refresh planned</span>
+            <span class="step-status">Daily refresh configured</span>
           </li>
           <li class="architecture-step step-implemented">
             <span class="step-kind">Hosting</span>
@@ -224,11 +224,11 @@
       <div class="status-columns">
         <article class="status-panel">
           <h3 class="status-heading status-heading-live">Implemented</h3>
-          <p>The Python pipeline retrieves and prepares COE auction data. Plotly turns the results into an interactive HTML visualisation. GitHub tracks changes to the code, and GitHub Pages publishes DataLens for public access.</p>
+          <p>Python prepares COE and HDB data for interactive stories. GitHub Actions runs daily at 6:17 am Singapore time and checks both outputs before publishing to GitHub Pages.</p>
         </article>
         <article class="status-panel">
           <h3 class="status-heading status-heading-planned">Planned</h3>
-          <p>Plans include scheduled data refreshes through GitHub Actions, additional data quality checks and the remaining seven visualisations across Singapore and Global Insights.</p>
+          <p>Plans include additional quality checks and six more stories across Singapore and Global Insights.</p>
         </article>
       </div>
       <div class="repo-line" hidden>

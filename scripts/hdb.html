@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Changing Face of HDB Property Prices</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#182b3c;font:15px/1.55 Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 26px 36px}
+.eyebrow{font-size:12px;letter-spacing:1.7px;font-weight:700;color:#087f8c;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.12;margin:10px 0 12px;letter-spacing:-1.4px}
+h2{font-size:23px;line-height:1.25;margin:0 0 7px;letter-spacing:-.4px}
+p{margin:0 0 12px;color:#526477}header p{font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 22px;color:#526477;font-size:13px}
+section{background:white;border:1px solid #dfe6ec;border-radius:14px;padding:24px;margin-bottom:18px}
+.grid,.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.controls{grid-template-columns:1fr 1.5fr 1fr;margin-bottom:16px}
+label,summary{font-size:14px;font-weight:650}select,button{font:inherit;color:inherit;cursor:pointer}
+select{display:block;background:white;border:1px solid #a6bec6;border-radius:7px;padding:9px;width:100%}
+.card{background:white;border:1px solid #dfe6ec;border-top:3px solid currentColor;border-radius:12px;padding:18px;font-size:13px;font-weight:bold;color:#087f8c}
+.card:nth-child(2){color:#a55b1a}.card:nth-child(3){color:#62549d}
+.card strong{display:block;color:#182b3c;font-size:clamp(22px,3vw,32px);letter-spacing:-.8px;margin:4px 0;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;touch-action:pan-y}circle,summary{cursor:pointer}
+#quarter{padding:10px;background:#eef6f5;border-radius:6px;font-weight:600}
+#geo{position:relative;background:#f7fafc;border-radius:10px}
+#map{aspect-ratio:auto}
+#dots g{cursor:pointer}
+#dots text{font-weight:600;fill:#23384a;paint-order:stroke;stroke:white;stroke-linejoin:round;stroke-width:3px;vector-effect:non-scaling-stroke}
+#dots .active text{fill:white;stroke:none}
+#dots g:hover circle:last-of-type{stroke:#b96b24}
+#tip{position:absolute;z-index:1;background:#142b3b;color:white;pointer-events:none;width:min(242px,100%);padding:10px 14px;border-radius:9px;font-size:13px;box-shadow:0 4px 16px #132a4033}
+#tip div{display:flex;justify-content:space-between;gap:6px}#tip strong{font-size:15px}
+#legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:13px}
+#legend i{height:11px;border-radius:5px;flex:1;min-width:48px;max-width:220px}
+#legend strong{margin-right:6px}
+small{color:#526477}#profile{border-left:4px solid #087f8c}
+#facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+dt{color:#526477;font-size:13px}dd{margin:0;font-size:21px;font-weight:bold}
+#difference{margin:0;background:#eef6f5;padding:10px 14px;border-radius:8px;color:#154555}
+#insights{padding-left:20px;margin-bottom:10px}li{padding:4px}li::marker{color:#087f8c}
+#rows button{display:grid;grid-template-columns:26% 1fr 22% 13%;align-items:center;width:100%;padding:8px 3px;background:white;border:0;border-top:1px solid #edf1f3;text-align:right;font-size:14px}
+#rows button:hover,#rows button[aria-pressed=true]{background:#eaf3f2}
+#rows span:first-child{text-align:left;text-transform:capitalize;overflow-wrap:anywhere}
+.bar{height:12px;position:relative}b,a{color:#066a75}#range{max-width:200px;margin-bottom:12px}footer{padding:4px 4px 12px;color:#526477;font-size:13px}
+details{margin-top:14px;border-top:1px solid #e2e8f0;padding-top:14px}
+summary{font-size:14px;color:#294a60;font-weight:600}
+:focus-visible{outline:2px solid #087f8c;outline-offset:3px}
+@media(max-width:760px){#facts{grid-template-columns:1fr 1fr}.card{padding:12px}}
+details p{margin-top:14px}
+@media(max-width:650px){main{padding:20px 12px}section{padding:15px 10px}.meta{gap:4px 12px}
+.grid{grid-template-columns:1fr;gap:8px}.card{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px}
+.card strong,dd{font-size:19px}#legend strong{width:100%}.controls{grid-template-columns:1fr 1fr}.controls label:nth-child(2){grid-row:2;grid-column:1/-1}#rows button{font-size:12px;grid-template-columns:30% 1fr 29% 15%}h2{font-size:20px}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">DataLens / Singapore / Housing</div>
+<h1>The Changing Face of HDB Property Prices</h1>
+<p>How much did buyers pay for the same flat type across Singapore?</p>
+<div class="meta"><span id="latest"></span><span id="stamp"></span></div></header>
+<div class="controls">
+<label>Flat type<select id="flat"></select></label>
+<label>Compare towns by<select id="metric"><option>Median resale price</option><option>Median price per m²</option><option>Annual price growth</option><option>Transaction volume</option></select></label>
+<label>Focus town<select id="town"></select></label></div>
+<h2>Singapore overall</h2><p id="period"></p><div id="cards" class="grid" aria-live="polite"></div>
+<section><h2>Resale across the island</h2>
+<p>Select a marker or use Focus town. The dark ring marks your selection. Dots are approximate locations. URA outlines show planning areas, which can differ from HDB towns and postal districts.</p>
+<div id="legend"></div>
+<div id="geo"><div id="tip" hidden></div>
+<svg id="map" aria-label="Singapore town comparison" viewBox="0 0 1020 680">
+<path id="land" fill="#e2edee" stroke="#99b5be" stroke-width="1" fill-rule="evenodd"/>
+<g id="dots"></g></svg></div>
+<small id="missing"></small></section>
+<section id="profile" aria-live="polite">
+<div class="eyebrow">Town profile</div><h2 id="place"></h2>
+<small id="context"></small><dl id="facts"></dl><p id="difference"></p></section>
+<section><h2>The Story Behind the Numbers</h2>
+<p id="scope"></p><ul id="insights"></ul>
+<small>Different mixes of homes can move medians even when the value of individual homes stays the same.</small></section>
+<section><h2>Budget Time Machine</h2>
+<p id="budgetTitle"></p>
+<label>Price ceiling <output id="limit"></output>
+<input type="range" id="budget" min="0" value="8" style="width:100%"></label>
+<div id="shares" aria-live="polite"></div>
+<small>Recorded sales at or below the selected nominal price. This comparison does not measure mortgage eligibility or overall affordability.</small></section>
+<section><h2>Quarterly median resale prices</h2>
+<label>History<select id="range"><option value="0">Since 2017</option><option value="20">Last five years</option><option value="12">Last three years</option></select></label>
+<p id="keys"></p><svg id="trend" role="img" aria-label="Quarterly resale price comparison"></svg>
+<label>Inspect quarter<input type="range" min="0" id="cursor" style="width:100%"></label><div id="quarter"></div>
+</section>
+<section><h2 id="heading"></h2><p id="caption"></p><div id="rows"></div></section>
+<footer><p>Sources from data.gov.sg · <a target="_blank" rel="noopener" href="https://data.gov.sg/datasets/@HDB@/view">HDB resale flat prices</a> and <a target="_blank" rel="noopener" href="https://data.gov.sg/datasets/@URA@/view">URA Master Plan 2025 Planning Area Boundary (No Sea)</a> under the <a target="_blank" rel="noopener" href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a>.</p>
+<details><summary>Methodology and data limitations</summary>
+<p>HDB registration months start in January 2017. We end at the earlier of the latest recorded month and the previous Singapore calendar month. Publication delays and revisions can affect results. Quarterly lines end at the last full quarter.</p>
+<p>We take the median of individual nominal Singapore dollar prices or of each sale’s price divided by floor area. Growth compares the two annual medians as a percentage of the earlier median. National figures pool all towns. The town difference divides the gap between town and national medians by the national median. Map colours run linearly from the lowest to the highest available town value for the current selection. Identical rows remain because there is no reliable transaction ID.</p>
+<p>Medians require 10 sales per period, including both years for growth. Gaps and grey dots indicate unavailable or small samples. Counts include smaller samples. Changes in location, floor area, remaining lease and flat characteristics can shift the mix of sales. These movements do not measure appreciation of identical homes.</p>
+<p>Each marker uses an interior point in the largest polygon of the same-named URA area. Central Area uses Outram and Kallang/Whampoa uses Kallang as display proxies. All calculations use HDB town names.</p>
+<p>Independent analysis by DataLens. This is not an official government product.</p></details></footer>
+</main>
+<script>
+const data=@DATA@;
+const $=id=>document.getElementById(id), flat=$('flat'), town=$('town'), metric=$('metric');
+const number=n=>Math.round(n).toLocaleString('en-SG');
+const format=(v,m=0)=>v==null?'—':m===2?v.toFixed(1)+'%':(m===3?'':'S$')+number(v);
+const title=t=>t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+const ink='#142b3b', teal='#087f8c', grey='#9aa7ae';
+for(const f of Object.keys(data.series)) flat.add(new Option(f,f));
+for(const t of data.towns) town.add(new Option(title(t),t));
+flat.value='4 ROOM';
+if(data.towns.includes('TAMPINES')) town.value='TAMPINES';
+$('land').setAttribute('d',data.path);
+const bounds=$('land').getBBox();
+$('map').setAttribute('viewBox',[bounds.x-10,bounds.y-10,bounds.width+20,bounds.height+20].join(' '));
+$('latest').textContent='Latest transaction month · '+data.latest;
+$('stamp').textContent='Retrieved '+data.stamp;
+$('period').textContent=data.period+' · Compared with '+data.prior;
+$('missing').textContent='Grey or — means no data or fewer than '+data.minimum+' sales for a median. Counts show all recorded sales.'+
+ (data.unmatched.length?' Unmapped towns retained below: '+data.unmatched.join(', '):'');
+function choose(t){town.value=t;render()}
+const labels=['Median resale price','Year on year','Transactions','Median price per m²'];
+const fields=[0,2,3,1];
+function facts(t){
+ const row=data.series[flat.value][t];
+ return fields.map((field,i)=>[labels[i],format(row?.[field],field)]);
+}
+function describeTown(table){
+ const t=town.value, price=table[t]?.[0], national=table.Singapore[0];
+ $('place').textContent=title(t);
+ $('context').textContent=flat.value+' · '+data.period;
+ $('facts').innerHTML=facts(t).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ const gap=price!=null && national ? (price-national)/national*100 : null;
+ const comparison=gap==null||gap===0?'':(Math.abs(gap)<.05?'<0.1%':format(Math.abs(gap),2))+
+   (gap>0?' above':' below');
+ $('difference').textContent=gap==null?'Too few sales to compare town and national medians.':
+   'The median in '+title(t)+(gap===0?' matches':' is '+comparison)+' the Singapore median of '+format(national)+'.';
+
+ $('scope').textContent=flat.value+' across Singapore · '+data.period;
+ const available=i=>data.towns.filter(name=>table[name]?.[i]!=null)
+   .sort((a,b)=>table[b][i]-table[a][i]);
+ const prices=available(0), changes=available(2), sales=available(3);
+ const list=$('insights');
+ list.replaceChildren();
+ function add(message){
+   const item=document.createElement('li');
+   item.textContent=message;
+   list.append(item);
+ }
+ if(prices.length>1){
+   const top=prices[0], bottom=prices.at(-1);
+   add('Across '+prices.length+' towns with enough sales, median prices ranged from '+
+     format(table[bottom][0])+' in '+title(bottom)+' to '+format(table[top][0])+' in '+title(top)+
+     ', a gap of '+format(table[top][0]-table[bottom][0])+'.');
+ }else add('Too few towns have enough sales to compare median prices.');
+ if(changes.length){
+   const up=changes.filter(name=>table[name][2]>0).length;
+   const down=changes.filter(name=>table[name][2]<0).length;
+   const lead=changes[0], rate=table[lead][2];
+   const noun=changes.length===1?' town':' towns';
+   const strongest=rate>0?lead:changes.at(-1);
+   const movement=table[strongest][2];
+   add('Across '+changes.length+noun+' with comparable years, medians rose in '+up+' and fell in '+down+'.'+
+     (movement===0?'':' '+title(strongest)+' recorded the largest '+(movement>0?'increase':'decline')+
+     ' at '+format(Math.abs(movement),2)+' year on year.'));
+ }else add('No town has enough sales in both years to compare price movements.');
+ if(sales.length){
+   const most=table[sales[0]][3], leaders=sales.filter(name=>table[name][3]===most);
+   add(leaders.map(title).join(' and ')+(leaders.length===1?' recorded the most sales, with ':' tied for the most sales, each with ')+
+     number(most)+' of '+number(table.Singapore[3])+' national transactions ('+format(most/table.Singapore[3]*100,2)+').');
+ }else add('No sales were reported for this flat type in the current period.');
+}
+
+function svgNode(tag,attrs,parent){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,val] of Object.entries(attrs))node.setAttribute(key,val);
+ parent.append(node);
+ return node;
+}
+function drawMap(){
+ const table=data.series[flat.value], m=metric.selectedIndex;
+ const value=t=>table[t]?.[m];
+ const values=Object.keys(data.points).map(value).filter(v=>v!=null);
+ const min=Math.min(...values), max=Math.max(...values);
+ function color(v){
+   if(v==null)return grey;
+   const f=max===min ? .65 : (v-min)/(max-min);
+   const rgb=[139,222,206].map((c,i)=>Math.round(c+f*([12,48,87][i]-c)));
+   return 'rgb('+rgb.join(',')+')';
+ }
+ const legend=$('legend');
+ legend.innerHTML='<strong>'+metric.value+'</strong>';
+ if(values.length){
+   legend.append(format(min,m));
+   const scale=document.createElement('i');
+   scale.style.background='linear-gradient(to right,'+color(min)+','+color(max)+')';
+   legend.append(scale);
+   if(max!==min)legend.append(format(max,m));
+ }else legend.append('No comparable data');
+
+ const map=$('map'), dots=$('dots'), tip=$('tip'), box=map.viewBox.baseVal;
+ tip.hidden=true;
+ dots.replaceChildren();
+ if(!map.clientWidth)return;
+ // Work in screen pixels so labels stay readable as the iframe changes width.
+ const unit=box.width/map.getBoundingClientRect().width;
+ const radius=Math.min(8,Math.max(4,13/unit));
+ const towns=Object.keys(data.points).sort((a,b)=>Number(b===town.value)-Number(a===town.value));
+ const occupied=towns.map(t=>{
+   const [x,y]=data.points[t], pad=(radius+(t===town.value?6:2))*unit;
+   return [x-pad,y-pad,x+pad,y+pad];
+ });
+ for(const t of towns){
+   const [x,y]=data.points[t], selected=t===town.value;
+   const group=svgNode('g',{'class':selected?'active':'','data-town':t},dots);
+   if(selected)svgNode('circle',{cx:x,cy:y,r:(radius+4)*unit,fill:'white',stroke:ink,'stroke-width':3*unit},group);
+   svgNode('circle',{cx:x,cy:y,r:radius*unit,fill:color(value(t)),stroke:'white','stroke-width':unit},group);
+   const text=svgNode('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':(map.clientWidth<520?11:13)*unit,'stroke-width':3*unit},group);
+   text.textContent=title(t);
+   const w=text.getComputedTextLength()+10*unit, h=20*unit, pad=(radius+(selected?7:3))*unit;
+   // Reserve every marker before trying nearby label positions.
+   const offsets=[[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,-1],[1,1],[-1,1]];
+   let placed=false;
+   const candidates=offsets.map(([dx,dy])=>[x+dx*(pad+w/2),y+dy*(pad+h/2)]);
+   // Search outwards for a callout when nearby positions are blocked.
+   // Limit extra leaders to the selection on small screens.
+   if(selected||map.clientWidth>=760){
+     const limit=selected?Math.min(240,map.clientWidth):65;
+     for(let r=24;r<limit;r+=6){
+       for(let i=0;i<16;i++){
+         const angle=i*Math.PI/8;
+         candidates.push([x+Math.cos(angle)*r*unit,y+Math.sin(angle)*r*unit]);
+       }
+     }
+   }
+   for(const [index,[cx,cy]] of candidates.entries()){
+     const left=cx-w/2, right=cx+w/2, top=cy-h/2, bottom=cy+h/2;
+     if(left<box.x||right>box.x+box.width||top<box.y||bottom>box.y+box.height)continue;
+     if(occupied.some(([a,b,c,d])=>left<c&&right>a&&top<d&&bottom>b))continue;
+     if(index>=offsets.length){
+       const endX=Math.max(left,Math.min(x,right)), endY=Math.max(top,Math.min(y,bottom));
+       const line=svgNode('line',{x1:x,y1:y,x2:endX,y2:endY,stroke:ink,'stroke-width':1.25*unit,'pointer-events':'none'},dots);
+       dots.prepend(line);
+     }
+     occupied.push([left,top,right,bottom]);
+     text.setAttribute('x',cx);text.setAttribute('y',cy);
+     if(selected){
+       const bg=svgNode('rect',{x:left,y:top,width:w,height:h,rx:5*unit,fill:ink},group);
+       group.insertBefore(bg,text);
+     }
+     placed=true;
+     break;
+   }
+   if(!placed)text.remove();
+   group.onpointerenter=e=>{
+     if(e.pointerType==='touch')return;
+     tip.innerHTML='<strong></strong>'+facts(t).map(([k,v])=>'<div>'+k+'<span>'+v+'</span></div>').join('');
+     tip.firstChild.textContent=title(t);
+     tip.hidden=false;
+     const px=(x-box.x)/unit, py=(y-box.y)/unit;
+     tip.style.left=Math.max(0,Math.min(map.clientWidth-tip.offsetWidth,px-tip.offsetWidth/2))+'px';
+     tip.style.top=(py>tip.offsetHeight+16?py-tip.offsetHeight-16:py+16)+'px';
+   };
+   group.onpointerleave=()=>tip.hidden=true;
+   group.onclick=()=>choose(t);
+ }
+}
+function render(){
+ const table=data.series[flat.value], m=metric.selectedIndex, national=table.Singapore;
+ const value=t=>table[t]?.[m], count=t=>format(table[t]?.[3],3);
+ $('cards').replaceChildren();
+ labels.slice(0,3).forEach((label,i)=>{
+   const card=document.createElement('div');card.className='card';card.textContent=label;
+   const strong=document.createElement('strong');strong.textContent=format(national[fields[i]],fields[i]);
+   card.append(strong);$('cards').append(card);
+ });
+ const sorted=[...data.towns].sort((a,b)=>(value(b)??-Infinity)-(value(a)??-Infinity));
+ const values=sorted.map(value).filter(v=>v!=null), low=Math.min(0,...values), high=Math.max(0,...values), span=high-low||1;
+ drawMap();
+ describeTown(table);
+ $('rows').replaceChildren();
+ $('heading').textContent=metric.value+' by town';
+ $('caption').textContent=flat.value+' · '+data.period+' · Rightmost column shows sales. Select a row to focus the town.';
+ for(const t of sorted){
+   const selected=t===town.value;
+   const row=document.createElement('button');row.setAttribute('aria-pressed',selected);
+   row.innerHTML='<span></span><span class="bar"></span><b></b><span></span>';
+   row.firstChild.textContent=title(t);
+   const v=value(t), bar=row.children[1];
+   if(v!=null) Object.assign(bar.style,{left:100*(Math.min(v,0)-low)/span+'%',width:100*Math.abs(v)/span+'%',background:v<0?'#b96b24':teal});
+   row.children[2].textContent=format(v,m);row.lastChild.textContent=count(t);
+   row.onclick=()=>{choose(t);$('rows').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+   $('rows').append(row);
+ }
+ draw();
+ budgetView();
+}
+function budgetView(){
+ const slider=$('budget');
+ slider.max=data.budgets.length-1;
+ $('limit').textContent=format(data.budgets[slider.value]);
+ $('budgetTitle').textContent='Share of Singapore '+flat.value+' sales within budget';
+ $('shares').replaceChildren();
+ data.shares[flat.value].forEach(({count,within},i)=>{
+   const line=document.createElement('p'), hits=within[slider.value];
+   line.textContent=(i?data.period:'2017')+': '+(count<data.minimum?'Insufficient sales':
+     format(100*hits/count,2)+' ('+number(hits)+' of '+number(count)+')');
+   $('shares').append(line);
+ });
+}
+$('budget').oninput=budgetView;
+function draw(){
+ const svg=$('trend'), slider=$('cursor'), table=data.series[flat.value];
+ const start=Math.max(0,data.quarters.length-(+$('range').value||data.quarters.length));
+ const dates=data.quarters.slice(start), n=dates.length;
+ const series=[table.Singapore[4],table[town.value]?.[4]||[]].map(a=>a.slice(start));
+ const w=Math.max(230,svg.clientWidth), height=w<520?300:360;
+ const plotLeft=68, bottom=height-40, plotWidth=w-plotLeft-36;
+ const x=i=>plotLeft+plotWidth*i/(n-1);
+ const max=Math.ceil(Math.max(1,...series.flat())/100000)*100000, y=v=>bottom-(bottom-20)*v/max;
+ $('keys').textContent='';let html='';
+ for(let j=0;j<=4;j++){
+   const v=max*j/4;
+   html+='<path stroke="#dce6eb" d="M'+plotLeft+' '+y(v)+'H'+x(n-1)+'"/><text text-anchor="end" x="60" y="'+(y(v)+4)+'">S$'+v/1000+'k</text>';
+ }
+ // Round the minimum gap up to whole quarters before distributing labels.
+ const minSteps=Math.ceil(76*(n-1)/plotWidth);
+ const intervals=Math.max(1,Math.floor((n-1)/minSteps));
+ for(let tick=0;tick<=intervals;tick++){
+   const i=Math.round(tick*(n-1)/intervals);
+   html+='<text text-anchor="middle" x="'+x(i)+'" y="'+(bottom+26)+'">'+dates[i].replace('Q',' Q')+'</text>';
+ }
+ series.forEach((a,j)=>{
+   const c=j?teal:ink, key=document.createElement('strong');
+   key.style.color=c;key.textContent=j?'  ● '+title(town.value):'● Singapore';$('keys').append(key);
+   a.forEach((v,i)=>{
+     if(v==null)return;
+     if(a[i-1]!=null)html+='<path stroke="'+c+'" stroke-width="2.5" d="M'+x(i-1)+' '+y(a[i-1])+'L'+x(i)+' '+y(v)+'"/>';
+     html+='<circle fill="'+c+'" cx="'+x(i)+'" cy="'+y(v)+'" r="2.8"/>';
+   });
+ });
+ svg.setAttribute('viewBox','0 0 '+w+' '+height);
+ svg.innerHTML='<g font-size="13" fill="#354e60">'+html+'</g><path id="guide" stroke="#b96b24" stroke-dasharray="4 3"/>';
+ slider.max=n-1;slider.value=n-1;
+ slider.oninput=()=>{
+   const i=+slider.value;
+   $('guide').setAttribute('d','M'+x(i)+' 8V'+bottom);
+   $('quarter').textContent=dates[i]+' · Singapore '+format(series[0][i])+' · '+title(town.value)+' '+format(series[1][i]);
+ };
+ svg.onpointermove=svg.onclick=e=>{
+   const offset=e.clientX-svg.getBoundingClientRect().left-plotLeft;
+   slider.value=Math.round(offset*(n-1)/plotWidth);
+   slider.oninput();
+ };
+ slider.oninput();
+}
+flat.onchange=town.onchange=metric.onchange=render;
+$('range').onchange=draw;
+window.addEventListener('resize',()=>{drawMap();draw()});
+render();
+</script></body></html>

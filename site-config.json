@@ -1,5 +1,9 @@
 {
   "visualizations": {
+    "hdb": {
+      "externalUrl": "",
+      "localUrl": "visualizations/02_hdb_property_explorer.html"
+    },
     "coe": {
       "previewUrl": "assets/coe-feature-preview.png",
       "externalUrl": "",

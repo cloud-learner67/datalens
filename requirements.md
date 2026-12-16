@@ -1,4 +1,4 @@
-# DataLens — Product Requirements (MVP)
+# DataLens — Product Requirements (V1.2)
 
 ## Purpose
 
@@ -9,12 +9,12 @@ Present trustworthy public-data stories in a professional, accessible portfolio 
 | ID | Requirement |
 |---|---|
 | R1 | Responsive homepage with Singapore and Global stories; feature the COE story prominently with a genuine chart preview and clear available/planned states. |
-| R2 | One live, shareable COE story; seven additional stories remain planned without fabricated charts or claims. Preserve navigation, breadcrumb, direct-open fallback and interactive Plotly controls. |
+| R2 | Shareable COE and HDB stories. Six additional stories remain planned without fabricated charts or claims. Preserve navigation, breadcrumb, direct-open fallback and interactive Plotly controls. |
 | R3 | Retrieve current official LTA data on manual script execution; validate schema, exercise/category keys and numeric values; reject conflicting duplicates and avoid imputation. |
 | R4 | Generate standalone HTML with premium KPIs, historical trends, bidding pressure, and five dynamic market insights: one-year movement, five-year movement, A/B spread, historical perspective and latest bidding pressure. |
 | R5 | Display source, licence, retrieval timestamp, coverage and methodology. Distinguish observed relationships from causal claims. |
 | R6 | Support bundled or configurable external HTML and preview-image URLs; retain same-origin content sizing and cross-origin fallback. |
-| R7 | Under the Hood distinguishes implemented manual processing and live hosting from planned scheduled automation. About explains purpose and engineering philosophy; profile links must be genuine and optional. |
+| R7 | Under the Hood distinguishes implemented processing, scheduled refresh and hosting from future work. About explains purpose and engineering philosophy; profile links must be genuine and optional. |
 | R8 | Provide reusable story template, execution instructions and architecture documentation. |
 | R9 | Maintain professional navy, teal and off-white styling, readable typography, keyboard focus and responsive layouts. |
 | R10 | Publish through GitHub Pages and verify the public website and repository after changes. |
@@ -25,7 +25,7 @@ Present trustworthy public-data stories in a professional, accessible portfolio 
 - No production backend, database, authentication, LLM inference, paid API, tracking, advertising or build framework required.
 - Relative paths must support nested GitHub Pages URLs; production must not depend on Manus.
 - Failed refreshes must not replace the published artifact with simulated or incomplete data.
-- Manual refresh and deployment are the MVP operating model. The preview image is static and may require manual replacement.
+- Validate both generators before Pages deployment. The preview image is static and may require manual replacement.
 
 ## Acceptance checks
 
@@ -39,9 +39,19 @@ Present trustworthy public-data stories in a professional, accessible portfolio 
 | R9 | Desktop and mobile readable and usable; keyboard focus and tablet layout checked. | Desktop and mobile accepted by user; keyboard/tablet checks not separately recorded. |
 | R10 | Public Pages deployment and repository accessible. | User-verified. |
 
+## V1.2 acceptance
+
+- Default to four-room sales. Compare the latest twelve completed months with the prior twelve and show SGT retrieval time.
+- Link HDB town selection, four map metrics, ranked counts and quarterly national comparisons. Retain unmapped towns and suppress low-sample medians. Provide a national 2017 budget comparison.
+- Validate live downloads and the standalone artifact locally. Verify both embedded stories, small screens and failure handling. Confirm the combined Pages deployment separately after release.
+
+### Local verification on 16 December 2026
+
+Live ingestion found 247,002 records, zero invalid rows, 55 planning areas and proxies for all 26 towns. Four isolated tests passed, covering calculations, invalid input, missing months, proxy handling and output preservation. Headless Edge exercised the staged site at 1366, 390 and 320 pixels, including map selection, flat types, metrics, history, budget and disclosure sizing. The COE plot rendered. Workflow YAML parsed locally. The combined GitHub-hosted run and Jupyter display remain unverified.
+
 ## Deferred scope
 
-Seven additional data stories and their pipelines; scheduled GitHub Actions refresh, automated preview regeneration, monitoring and notifications; AI-generated insights; custom domains; monetization; accounts and tracking. These are not MVP commitments.
+Six additional data stories and their pipelines, automated preview regeneration, monitoring and notifications; AI-generated insights; custom domains; monetization; accounts and tracking. These are not MVP commitments.
 
 ## Release approach
 

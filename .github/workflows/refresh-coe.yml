@@ -1,4 +1,4 @@
-name: Refresh COE and deploy DataLens
+name: Refresh COE and HDB and deploy DataLens
 
 on:
   push:
@@ -48,6 +48,9 @@ jobs:
           BROWSER: /usr/bin/true
         run: python scripts/01_coe_roller_coaster.py
 
+      - name: Retrieve fresh HDB and URA data and generate HTML
+        run: python scripts/02_hdb_property_explorer.py
+
       - name: Verify generated output and assemble static site
         shell: bash
         run: |
@@ -55,10 +58,18 @@ jobs:
           test -s visualizations/01_coe_roller_coaster.html
           grep -q 'The COE Roller Coaster' visualizations/01_coe_roller_coaster.html
           grep -q 'Retrieved:' visualizations/01_coe_roller_coaster.html
+          hdb=visualizations/02_hdb_property_explorer.html
+          test -s "$hdb"
+          grep -q 'The Changing Face of HDB Property Prices' "$hdb"
+          grep -q '"stamp":' "$hdb"
+          grep -q '"4 ROOM":' "$hdb"
+          grep -q '</html>' "$hdb"
           mkdir -p _site
           cp index.html site-config.json .nojekyll _site/
           cp -r assets css js stories visualizations _site/
           test -s _site/index.html
+          test -s "_site/$hdb"
+          test -s _site/stories/hdb-property-explorer.html
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
