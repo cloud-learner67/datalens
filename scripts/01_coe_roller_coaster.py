@@ -12,7 +12,6 @@ Paste into Jupyter to display the complete HTML dashboard inline.
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from io import BytesIO
-import time
 import sys
 
 import pandas as pd
@@ -20,11 +19,13 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from html import escape
 import webbrowser
-import requests
+try:
+    from dataset_download import download_dataset
+except ModuleNotFoundError:  # Notebook or runpy from the repository root
+    from scripts.dataset_download import download_dataset
 
 DATASET_ID = "d_69b3380ad7e51aff3a7dcc84eba52b8a"
 SOURCE_URL = f"https://data.gov.sg/datasets/{DATASET_ID}/view"
-DOWNLOAD_API = f"https://api-open.data.gov.sg/v1/public/api/datasets/{DATASET_ID}"
 LICENCE_URL = "https://data.gov.sg/open-data-licence"
 RUNNING_IN_NOTEBOOK = "__file__" not in globals()
 BASE_DIR = Path.cwd() if RUNNING_IN_NOTEBOOK else Path(__file__).resolve().parent
@@ -45,35 +46,11 @@ REQUIRED = ["month", "bidding_no", "vehicle_class", "quota",
 
 def fetch_data():
     """Download the entire current CSV through the official dataset API."""
-    with requests.Session() as session:
-        response = session.get(f"{DOWNLOAD_API}/initiate-download", timeout=30)
-        response.raise_for_status()
-        payload = response.json()
-        if payload.get("code") != 0:
-            raise RuntimeError(f"Download initiation failed: {payload.get('errorMsg') or payload.get('code')}")
-
-        # Respect the public API quota: at most four polls per initiation.
-        for attempt in range(4):
-            if attempt:
-                time.sleep(15)
-            response = session.get(f"{DOWNLOAD_API}/poll-download", timeout=30)
-            response.raise_for_status()
-            payload = response.json()
-            if payload.get("code") != 0:
-                raise RuntimeError(f"Download polling failed: {payload.get('errorMsg') or payload.get('code')}")
-            data = payload.get("data") or {}
-            status = str(data.get("status", "")).lower()
-            download_url = data.get("url")
-            if download_url:
-                response = session.get(download_url, timeout=60)
-                response.raise_for_status()
-                df = pd.read_csv(BytesIO(response.content), encoding="utf-8-sig")
-                if df.empty:
-                    raise ValueError("The downloaded CSV contains no records.")
-                return df
-            if status in {"failed", "error"}:
-                raise RuntimeError("Data.gov.sg reported a failed download.")
-        raise RuntimeError("Dataset download was not ready after four polls. Please retry later.")
+    content = download_dataset(DATASET_ID, "COE")
+    df = pd.read_csv(BytesIO(content), encoding="utf-8-sig")
+    if df.empty:
+        raise ValueError("The downloaded CSV contains no records.")
+    return df
 
 
 def prepare_data(raw):
@@ -385,7 +362,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (requests.RequestException, ValueError, RuntimeError, KeyError, OSError) as exc:
+    except (ValueError, RuntimeError, KeyError, OSError) as exc:
         print(f"Unable to generate a fresh COE visualisation: {exc}", file=sys.stderr)
         print("No cached or simulated data substituted. Any previous HTML file was not refreshed.", file=sys.stderr)
         if RUNNING_IN_NOTEBOOK:

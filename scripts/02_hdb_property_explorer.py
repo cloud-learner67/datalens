@@ -4,10 +4,12 @@ from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-import time
 
 import pandas as pd
-import requests
+try:
+    from dataset_download import download_dataset
+except ModuleNotFoundError:  # Notebook or runpy from the repository root
+    from scripts.dataset_download import download_dataset
 
 ROOT = Path(__file__).resolve().parents[1] if "__file__" in globals() else Path.cwd()
 OUTPUT = ROOT / "visualizations/02_hdb_property_explorer.html"
@@ -19,26 +21,7 @@ PROXIES = {"CENTRAL AREA": "OUTRAM", "KALLANG/WHAMPOA": "KALLANG"}
 
 
 def download(dataset):
-    base = f"https://api-open.data.gov.sg/v1/public/api/datasets/{dataset}"
-    with requests.Session() as session:
-        for attempt in range(5):
-            if attempt > 1:
-                time.sleep(15)
-            action = "poll-download" if attempt else "initiate-download"
-            response = session.get(f"{base}/{action}", timeout=30)
-            response.raise_for_status()
-            payload = response.json()
-            data = payload.get("data") or {}
-            if payload.get("code") != 0 or str(data.get("status")).lower() in ("error", "failed"):
-                raise RuntimeError(f"{dataset} {action} failed: {payload.get('errorMsg')}")
-            if data.get("url"):
-                try:
-                    result = session.get(data["url"], timeout=120)
-                    result.raise_for_status()
-                    return result.content
-                except requests.RequestException as error:
-                    raise RuntimeError(f"{dataset} file download failed: {type(error).__name__}") from None
-    raise TimeoutError(f"{dataset} unavailable after four polls")
+    return download_dataset(dataset, "URA" if dataset == URA else "HDB", geojson=dataset == URA)
 
 
 def prepare(raw, now):
