@@ -96,6 +96,26 @@ Open [the local homepage](http://127.0.0.1:8000/) or [the COE story](http://127.
 
 The commands above refresh [the currency story](http://127.0.0.1:8000/stories/global-currency-race.html) only. To refresh the Singapore outputs separately, run `python scripts/01_coe_roller_coaster.py` and `python scripts/02_hdb_property_explorer.py`, allowing at least 18 seconds between processes. The COE generator opens a browser on success. See the [engineering journal](engineering-journal.md) for V1.3 verification.
 
+## Social link previews
+
+The homepage and each public story use static Open Graph tags in the HTML head. The PNGs in `assets/*-social.png` are branded snapshots of real DataLens visualisations. Daily refreshes update the interactive HTML and leave the social images and page metadata intact. Recapture the images manually when their content needs updating.
+
+For a new story, copy `stories/story-template.html`, follow its head comment and supply a 1200 × 630 PNG. Check that the finished page contains no `STORY_` tokens, template copy or noindex directive. Use one canonical URL under `https://cloud-learner67.github.io/datalens/` and the same URL for `og:url`. Check the static source for one copy of each tag and verify the image type, dimensions and alternative text.
+
+### Check previews after publishing
+
+1. Open each public URL below and its `og:image` URL in a signed-out browser. Confirm that the page and PNG load directly.
+2. Sign in to [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/), paste one page URL and select **Inspect**.
+3. Compare the returned preview and metadata with the intended title, description, image and canonical destination. Check for crawl warnings. Repeat for each URL.
+4. If a preview is stale, verify that the deployed page source and image match the new files, then inspect the page again. Check the link in a new draft before sharing.
+
+| Public page | Expected image |
+|---|---|
+| [index.html](https://cloud-learner67.github.io/datalens/) | `assets/datalens-social.png` |
+| [stories/coe-roller-coaster.html](https://cloud-learner67.github.io/datalens/stories/coe-roller-coaster.html) | `assets/coe-social.png` |
+| [stories/hdb-property-explorer.html](https://cloud-learner67.github.io/datalens/stories/hdb-property-explorer.html) | `assets/hdb-social.png` |
+| [stories/global-currency-race.html](https://cloud-learner67.github.io/datalens/stories/global-currency-race.html) | `assets/currency-social.png` |
+
 ## Refresh and publish
 
 Run any generator locally. In Jupyter from the repository root use %run scripts/02_hdb_property_explorer.py. Run isolated tests with python -m unittest discover -s tests.
