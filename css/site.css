@@ -126,11 +126,15 @@ a.story-card-live:hover { border-color: #81b8b3; background: #f7fbfa; color: inh
 .about-inner h2 { color: #f7f8f5; font-size: clamp(29px, 3.4vw, 42px); }
 .about-inner h2 em { color: #9bd0cb; }
 .about-copy { max-width: 520px; padding-top: 20px; }
-.about-copy > p:not(.profile-label) { margin-bottom: 24px; color: #d2dddd; font-size: 15px; line-height: 1.65; }
+.about-copy > p { margin-bottom: 24px; color: #d2dddd; font-size: 15px; line-height: 1.65; }
 .about-copy strong { color: #9bd0cb; }
-.profile-label { margin-bottom: 8px; color: #c0d0cf; font-size: 11px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
+.creator { padding-top: 20px; border-top: 1px solid #ffffff30; }
+.creator-name { margin: 0; color: #f7f8f5; font-weight: 600; font-size: 20px; }
+.creator-focus { margin: 4px 0; color: #d2dddd; font-size: 14px; line-height: 1.6; }
+.footer-credit { display: block; margin-top: 3px; }
+.profile-label { margin: 0 0 6px; color: #c0d0cf; font-size: 11px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
 .profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; color: #d0dcdb; font-size: 13px; }
-.profile-links a { color: #a8d6d2; font-weight: 650; }
+.profile-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #a8d6d2; font-weight: 650; }
 .profile-divider { color: #91a7a5; }
 
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; border-top: 1px solid var(--line); }

@@ -11,7 +11,9 @@
     }
   },
   "creator": {
-    "linkedinUrl": "",
+    "name": "Vivek Durairaj",
+    "focus": "Data Architecture, Data Engineering, Analytics and AI.",
+    "linkedinUrl": "https://www.linkedin.com/in/vivek-durairaj-a042021a0",
     "githubUrl": ""
   },
   "repositoryUrl": "https://github.com/cloud-learner67/datalens"

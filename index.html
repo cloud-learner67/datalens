@@ -248,11 +248,26 @@
           <p>Its purpose is to transform authoritative public data into meaningful, interactive stories that encourage discovery and informed decision-making.</p>
           <p>Developed incrementally using AI-assisted engineering, DataLens demonstrates how thoughtful architecture, modern engineering practices and analytical storytelling can deliver meaningful value with minimal technological complexity and operating costs.</p>
           <p><strong>The sophistication should be in the insights, not the infrastructure.</strong></p>
-          <p class="profile-label" hidden>Creator profiles</p>
+          <section class="creator" hidden>
+            <h3 class="profile-label">Created by</h3>
+            <p class="creator-name" data-creator-name></p>
+            <p class="creator-focus" hidden></p>
+          </section>
           <div class="profile-links" hidden>
-            <a data-profile-link="linkedin" href="#" hidden>LinkedIn <span aria-hidden="true">↗</span></a>
+            <a data-profile-link="linkedin" href="#" hidden>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="4" cy="4" r="2.3"/>
+                <path d="M2 8h4v14H2zm7 0h4v2c1-1.6 2.5-2.4 4.4-2.4 3.6 0 4.6 2.4 4.6 6V22h-4v-8c0-2-.7-3-2.3-3-1.8 0-2.7 1.2-2.7 3.4V22H9z"/>
+              </svg>
+              LinkedIn
+            </a>
             <span class="profile-divider" hidden aria-hidden="true">/</span>
-            <a data-profile-link="github" href="#" hidden>GitHub <span aria-hidden="true">↗</span></a>
+            <a data-profile-link="github" href="#" hidden>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.8 1.4 3.5 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2c-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 3 .1 3.3a4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6 .5.4.8 1.1.8 2.2v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/>
+              </svg>
+              GitHub
+            </a>
           </div>
         </div>
       </div>
@@ -261,7 +276,7 @@
 
   <footer class="site-footer page-width">
     <a class="brand brand-footer" href="index.html"><img src="assets/mark.svg" width="28" height="28" alt=""><span>DataLens<span class="brand-period">.</span></span></a>
-    <p>See the world differently through data.</p>
+    <p>See the world differently through data. <span class="footer-credit" hidden>Created by <span data-creator-name></span></span></p>
     <a class="back-top" href="#main">Back to top ↑</a>
   </footer>
 </body>

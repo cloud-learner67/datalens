@@ -32,11 +32,25 @@
     const profiles = document.querySelector('.profile-links');
     if (!profiles) return;
     const creator = config.creator || {};
+    if (creator.name) {
+      document.querySelectorAll('[data-creator-name]').forEach((node) => {
+        node.textContent = creator.name;
+      });
+      document.querySelector('.creator').hidden = false;
+      document.querySelector('.footer-credit').hidden = false;
+      const focus = document.querySelector('.creator-focus');
+      focus.textContent = creator.focus || '';
+      focus.hidden = !creator.focus;
+    }
+
     const links = profiles.querySelectorAll('[data-profile-link]');
-    links.forEach((link) => setExternalLink(link, creator[link.dataset.profileLink + 'Url']));
+    links.forEach((link) => {
+      const profile = link.dataset.profileLink;
+      const fallback = profile === 'github' && creator.name ? config.repositoryUrl : '';
+      setExternalLink(link, creator[profile + 'Url'] || fallback);
+    });
     const visible = profiles.querySelectorAll('[data-profile-link]:not([hidden])').length;
     profiles.hidden = visible === 0;
-    document.querySelector('.profile-label').hidden = visible === 0;
     profiles.querySelector('.profile-divider').hidden = visible < 2;
   };
 
