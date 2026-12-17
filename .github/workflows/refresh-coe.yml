@@ -1,4 +1,4 @@
-name: Refresh COE and HDB and deploy DataLens
+name: Refresh COE, HDB and currencies and deploy DataLens
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
   refresh-and-deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 26
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -59,6 +59,10 @@ jobs:
           DATA_GOV_SG_API_KEY: ${{ secrets.DATA_GOV_SG_API_KEY }}
         run: python scripts/02_hdb_property_explorer.py
 
+      - name: Retrieve ECB history and generate the currency race
+        timeout-minutes: 5
+        run: python scripts/03_global_currency_race.py
+
       - name: Verify generated output and assemble static site
         shell: bash
         run: |
@@ -72,11 +76,22 @@ jobs:
           grep -q '"stamp":' "$hdb"
           grep -q '"4 ROOM":' "$hdb"
           grep -q '</html>' "$hdb"
+          fx=visualizations/03_global_currency_race.html
+          test -s "$fx"
+          grep -q 'The Global Currency Race' "$fx"
+          grep -q '"rates":' "$fx"
+          grep -q '"retrieved":' "$fx"
+          grep -q 'data-country="SGP"' "$fx"
+          grep -q '</html>' "$fx"
+          node --check scripts/currency.js
           mkdir -p _site
           cp index.html site-config.json .nojekyll _site/
           cp -r assets css js stories visualizations _site/
           test -s _site/index.html
           test -s "_site/$hdb"
+          test -s "_site/$fx"
+          test -s _site/assets/currency-world.svg
+          test -s _site/stories/global-currency-race.html
           test -s _site/stories/hdb-property-explorer.html
 
       - name: Upload website artifact

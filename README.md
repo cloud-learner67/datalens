@@ -18,7 +18,9 @@ The first live story explores Singapore's Certificate of Entitlement (COE) biddi
 - Dynamically calculated one-year and five-year premium movements, Category A/B price gaps, historical peak and average comparisons, and bidding-pressure insights.
 - Source attribution, retrieval timestamps and transparent methodology.
 
-[The Changing Face of HDB Property Prices](stories/hdb-property-explorer.html) compares HDB towns on an offline SVG map, ranks towns, and tracks quarterly medians. Budget Time Machine compares the national share of sales at or below a selected price in 2017 and the latest complete twelve months. Six stories remain planned.
+[The Changing Face of HDB Property Prices](stories/hdb-property-explorer.html) compares HDB towns on an offline SVG map, ranks towns, and tracks quarterly medians. Budget Time Machine compares the national share of sales at or below a selected price in 2017 and the latest complete twelve months. Five stories remain planned.
+
+[The Global Currency Race](stories/global-currency-race.html) compares exchange rates using the [ECB historical archive](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip). Try a historical conversion, compare current currency areas or explore one monthly series in three views. DataLens calculates all cross rates and indices independently. See [ECB reuse terms](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html).
 
 The [HDB registration data](https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view) and [URA planning boundaries](https://data.gov.sg/datasets/d_2cc750190544007400b2cfd5d7f53209/view) are available under the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence). See architecture.md for period and marker definitions.
 
@@ -27,15 +29,17 @@ The [HDB registration data](https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d
 ```mermaid
 flowchart TD
     A[LTA, HDB, URA / data.gov.sg] --> B[Python: retrieve CSV and GeoJSON]
+    X[ECB historical ZIP] --> Y[Python validation and browser calculations]
+    Y --> E
     B --> C[Pandas: validate and transform]
     C --> D[Calculate metrics and narratives]
     D --> E[Standalone HTML with Plotly or SVG]
-    E --> F[Actions validates both stories]
+    E --> F[Actions validates all three stories]
     F --> G[GitHub Pages deployment]
     G --> H[DataLens website and interactive story]
 ```
 
-The processing layer runs independently of the static presentation layer. The generated HTML embeds Plotly locally; visitors do not need Python, a database or a running application server. GitHub Actions publishes a static artifact.
+The processing layer runs independently of the static presentation layer. The COE dashboard embeds Plotly locally; visitors do not need Python, a database or a running application server. GitHub Actions publishes a static artifact.
 
 | Layer | Technology | Responsibility |
 |---|---|---|
@@ -61,6 +65,12 @@ scripts/02_hdb_property_explorer.py         HDB ingestion and aggregate generati
 scripts/hdb.html                           Embedded explorer template
 visualizations/02_hdb_property_explorer.html  Standalone explorer
 stories/hdb-property-explorer.html          HDB story page
+scripts/03_global_currency_race.py         ECB retrieval and standalone build
+scripts/currency.html                      Currency story layout and styles
+scripts/currency.js                        Shared currency calculations and interactions
+assets/currency-world.svg                  Natural Earth map embedded at build time
+stories/global-currency-race.html          Global story wrapper
+visualizations/03_global_currency_race.html  Generated currency story
 assets/                                    Branding and static chart preview
 css/site.css                               Shared responsive styling
 js/site.js                                 Configuration, embedding and frame sizing
@@ -78,20 +88,19 @@ Install Python 3 and the required packages (use an activated Conda environment i
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/02_hdb_property_explorer.py
-python scripts/01_coe_roller_coaster.py
+python scripts/03_global_currency_race.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [the local homepage](http://127.0.0.1:8000/) or [the COE story](http://127.0.0.1:8000/stories/coe-roller-coaster.html). Use HTTP rather than opening the homepage directly from disk because the site loads JSON configuration using `fetch`.
 
-The COE script retrieves fresh data and writes `visualizations/01_coe_roller_coaster.html`. The output directory is included in the repository. A successful run opens the generated dashboard in a browser.
+The commands above refresh [the currency story](http://127.0.0.1:8000/stories/global-currency-race.html) only. To refresh the Singapore outputs separately, run `python scripts/01_coe_roller_coaster.py` and `python scripts/02_hdb_property_explorer.py`, allowing at least 18 seconds between processes. The COE generator opens a browser on success. See the [engineering journal](engineering-journal.md) for V1.3 verification.
 
 ## Refresh and publish
 
-Run either generator locally. In Jupyter from the repository root use %run scripts/02_hdb_property_explorer.py. Run isolated tests with python -m unittest discover -s tests.
+Run any generator locally. In Jupyter from the repository root use %run scripts/02_hdb_property_explorer.py. Run isolated tests with python -m unittest discover -s tests.
 
-The existing refresh-coe.yml workflow runs daily at 06:17 SGT, on main pushes and by manual dispatch on main. Python 3.13 runs COE then HDB. Both outputs must pass validation before Pages upload and deployment. No generated changes are committed by the workflow. Verify the first combined run in [Actions](https://github.com/cloud-learner67/datalens/actions) after release.
+The existing refresh-coe.yml workflow runs daily at 06:17 SGT, on main pushes and by manual dispatch on main. Python 3.13 runs COE, HDB and currencies in sequence. All three outputs must pass validation before Pages upload and deployment. No generated changes are committed by the workflow. Verify the first combined run in [Actions](https://github.com/cloud-learner67/datalens/actions) after release.
 
 ## COE data quality and analytical methodology
 
@@ -111,7 +120,7 @@ The existing refresh-coe.yml workflow runs daily at 06:17 SGT, on main pushes an
 | Static hosting | Minimal infrastructure and maintenance; no server-side queries |
 | Generated HTML | Portable interactive stories; artifacts must be regenerated to refresh data |
 | Deterministic analytics | Explainable, reproducible insights without inference costs |
-| Sequential refresh | Either generator can block a new deployment |
+| Sequential refresh | Any generator can block a new deployment |
 
 The homepage chart thumbnail is a static snapshot and may need manual recapture after chart changes. Same-origin embedding supports automatic frame sizing; external cross-origin embeds may require scrollbars or direct opening. The platform has no required paid API or database. Public GitHub Pages hosting is intended to have no recurring hosting charge within applicable [service limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits); this is not a cost or availability guarantee.
 

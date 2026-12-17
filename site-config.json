@@ -1,5 +1,9 @@
 {
   "visualizations": {
+    "currencies": {
+      "externalUrl": "",
+      "localUrl": "visualizations/03_global_currency_race.html"
+    },
     "hdb": {
       "externalUrl": "",
       "localUrl": "visualizations/02_hdb_property_explorer.html"

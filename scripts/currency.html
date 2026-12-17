@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Global Currency Race — DataLens</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f5;color:#132f42;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:24px 12px}
+h1,h2,h3,p{margin:0 0 12px}
+h1,h2{letter-spacing:-.035em;line-height:1.14}
+h1{font-size:clamp(34px,5vw,58px)}
+h2{font-size:clamp(23px,3vw,32px)}
+header{background:#112f41;color:white;padding:clamp(22px,4vw,46px);border-radius:12px}
+header p{color:#cee6e4;font-size:18px}
+#asof{display:flex;flex-wrap:wrap;gap:14px 38px;border-top:1px solid #ffffff40;padding-top:16px;color:#bcd9db;font-size:14px}
+#asof strong{display:block;font-size:18px;color:white}
+small,label,summary,button,input,select{font:600 14px/1.5 system-ui}
+small{display:block;color:#096963;letter-spacing:.09em;text-transform:uppercase;margin-bottom:10px}
+header small{color:#91d8cd}
+section,details{background:white;border:1px solid #d8e3e1;border-radius:12px;margin-top:18px;padding:clamp(14px,3vw,32px)}
+.controls,.legend{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:14px 0}
+.controls label{flex:1 1 155px;min-width:0}
+button,input,select{background:white;border:1px solid #b6c9ce;border-radius:6px;padding:9px;color:inherit;max-width:100%}
+input,select{display:block;width:100%;margin-top:5px;accent-color:#00756e}
+button,summary,select,input[type=range],input[type=checkbox]{cursor:pointer}
+button:hover,button[aria-pressed=true],#play{background:#096963;color:white}
+summary{font-size:16px}
+details details,section details{padding:12px;background:#f7f9f8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:16px 0}
+.tile{background:#f2f7f6;padding:16px;border-radius:8px;overflow-wrap:anywhere}
+.tile strong,#date{display:block;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.03em}
+.comparison{display:flex;flex-wrap:wrap;gap:20px;margin-block:20px}
+.comparison>div:first-child{flex:3 1 380px;align-self:center}
+.amount-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+.amount-track{height:13px;background:#e6efee;border-radius:4px;margin-top:5px}
+.amount-track div{height:100%;background:#526e83;border-radius:inherit}
+.amount-track:last-child div{background:#00796f}
+.amount-track+.amount-row{margin-top:16px}
+.difference{flex:1 1 210px;background:#113b48;color:white;align-content:center}
+.difference strong{font-size:32px;color:#b6f1df}
+#insights .tile strong{color:#095d60}
+#insights .counts{display:flex;gap:10px 24px;flex-wrap:wrap;margin-bottom:18px}
+.counts b{font-size:21px}
+.note,footer{color:#486172;font-size:14px}
+#choices input{display:inline;width:auto;margin-right:7px}
+#choices label{padding:5px}
+#world{background:#edf5f7;overflow:auto;border-radius:8px}
+svg{display:block;width:100%}
+#world svg{min-width:640px;stroke:white;stroke-width:.65}
+#world [data-country]:hover{stroke:#102f42;stroke-width:2}
+.legend{align-items:center;font-size:13px}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+#mapKey{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;font-size:14px;margin:16px 0}
+#mapKey span{display:block;margin-top:4px}
+#mapKey i{width:18px;height:13px;border-radius:3px;vertical-align:middle;border:1px solid #142b3b40;margin-right:8px}
+#plot .reading{padding:10px;background:#f0f6f5;border-left:3px solid #08766d}
+#plot .latest{color:#486172;font-size:13px;font-weight:600;margin-top:12px}
+#mapInfo{min-height:28px;font-weight:600;margin:10px 0}
+#bars{position:relative;margin-bottom:16px}
+.row,#scale{display:grid;grid-template-columns:26% 1fr 94px;align-items:center;gap:8px}
+#scale div{display:flex;justify-content:space-between;grid-column:2;font-size:12px}
+#scale span{flex:1}
+#scale span:nth-child(2){text-align:center}
+#scale span:last-child{text-align:right}
+.row{position:absolute;width:100%;height:52px;transition:transform .32s ease;font-size:13px}
+.row span{line-height:1.2}
+.track{position:relative;background:#f1f4f5}
+.track:after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid #486172}
+.bar{height:22px;width:50%;margin-left:50%;transform-origin:left;transition:transform .32s ease;border-radius:0 4px 4px 0}
+.row b{text-align:right;font-size:17px}
+#plot svg{touch-action:pan-y}
+#plot text{fill:#425b6b;font-family:system-ui}
+#plot .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:left}
+td,th{padding:10px;border-bottom:1px solid #dde6e6}
+footer{margin:28px 4px}
+a{color:#04665e}
+@media(max-width:550px){main{padding:8px 0}.row,#scale{font-size:11px;gap:4px;grid-template-columns:30% 1fr 76px}.row b{font-size:14px}#scale div{font-size:10px}#world svg{min-width:580px}}
+@media(prefers-reduced-motion:reduce){.bar,.row{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><small>Global insights / 03</small>
+<h1>The Global Currency Race</h1>
+<p>The Changing Fortunes of the World's Currencies</p>
+<div id="asof"></div></header>
+<section>
+<small>01 / Currency Time Machine</small>
+<h2>Same money. Different times.</h2>
+<div class="controls" id="machine">
+<label>Amount<input type="number" id="amount" min="0.01" max="1000000000000" step="any" value="1000"></label>
+<label>Home currency<select id="home"></select></label>
+<label>Destination<select id="destination"></select></label>
+<label>Compare from<input type="date" id="when"></label>
+</div>
+<div id="conversion" aria-live="polite"></div>
+<p class="note">This compares exchange rates only. It excludes inflation, local prices, fees and retail spreads. It cannot tell you how much your money buys.</p>
+</section>
+<section>
+<small>02 / Currency world map</small>
+<h2>Which currencies gained ground?</h2>
+<p>Choose a reference and period for the map, charts and rankings. The map covers all eligible currencies.</p>
+<div class="controls" id="settings">
+<label>Reference currency<select id="ref"></select></label>
+<label>Period<select id="period"><option value="1">1Y</option><option value="3">3Y</option><option value="5">5Y</option><option value="10" selected>10Y</option><option value="20">20Y</option><option value="0">All</option></select></label>
+</div>
+<p id="span"></p>
+<div id="world">@@MAP@@</div>
+<div id="mapKey"></div>
+<div id="mapInfo" aria-live="polite"></div>
+<p class="note">Hover or tap a country. Scroll sideways on small screens. Current currency areas are used throughout, including for years before euro adoption. Grey includes unmapped countries and missing rates.</p>
+</section>
+<section>
+<small>03 / The Global Currency Race</small>
+<h2>Which currencies have gained or lost value?</h2>
+<p id="basis"></p>
+<details><summary id="selection"></summary><div id="choices" class="grid"></div><button id="reset">Restore default currencies</button></details>
+<p class="note" id="limitations"></p>
+<div class="controls" id="modes"><button aria-pressed="true">Race</button><button aria-pressed="false">Trends</button><button aria-pressed="false">Individual</button></div>
+<div id="race">
+<strong id="date"></strong>
+<div class="controls"><button id="play">Play</button><button id="restart">Restart</button><label>Monthly timeline<input id="timeline" type="range" min="0" value="0"></label></div>
+<p class="note">Losses extend left of 0%. Gains extend right. Drag the timeline to explore a date. At the latest date, Play starts again from the beginning.</p>
+<div class="note" id="scale"><div><span id="minimum"></span><span>0%</span><span id="maximum"></span></div></div>
+<div id="bars"></div>
+</div>
+<div id="plot"></div>
+</section>
+<section><small>04 / Analysis</small><h2>The Story Behind the Numbers</h2><div id="insights"></div><p id="travel"></p></section>
+<details><summary>05 / Currency Performance Rankings</summary><p id="rankNote"></p><div class="scroll"><table><thead><tr><th>Currency</th><th id="quote"></th><th>Start</th><th>End</th><th>Change</th><th>Coverage</th></tr></thead><tbody id="ranking"></tbody></table></div><p id="inactive"></p></details>
+<details><summary>06 / Sources and methodology</summary>
+<p id="source"></p>
+<p>Source: European Central Bank (ECB), <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">euro reference rates</a> · <a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip">Historical ZIP</a> · <a href="https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html">Reuse terms</a>.</p>
+<p>DataLens calculates the cross rates, percentage changes and indices shown here. The ECB publishes currency units per euro on publication days. We assign EUR a value of one. Divide the destination quote by the home quote on the same day to convert one home unit. The charts quote reference units per one listed currency. A rise means that one unit converts into more reference currency.</p>
+<p>The Time Machine uses the last shared date on or before your chosen day. Periods count back from the latest publication to the previous publication on or before the anniversary. All starts at the archive’s first date. Missing endpoint rates exclude a series. We never carry rates forward. Only series quoted on the latest date are selectable.</p>
+<p>Each index equals 100 times the rate divided by its starting rate. Subtract 100 for percentage change. After the common baseline, each point uses the last day in that month with every included quote, including the latest partial month. Months without a shared day are omitted and lines break across gaps. Equal values sort by code.</p>
+<p>Map derived from <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a> 1:110m country boundaries. Markers identify Singapore, Hong Kong and Malta. The map shows currency movements, not national economic performance.</p>
+</details>
+<footer>DataLens is an independent analytical initiative. The ECB does not produce or endorse this analysis. Reference rates are for information only.</footer>
+</main>
+<script id="historyData" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>
